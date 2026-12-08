@@ -1,0 +1,92 @@
+[
+  {
+    "chunk_id": "ml-p1-0",
+    "source_id": "src-ml",
+    "file_name": "ml_notes.pdf",
+    "file_type": "pdf",
+    "page_number": 1,
+    "paragraph_index": 0,
+    "text": "Linear regression models a continuous target y as a linear combination of input features Xw plus bias b, minimizing the mean squared error (MSE) loss."
+  },
+  {
+    "chunk_id": "ml-p2-0",
+    "source_id": "src-ml",
+    "file_name": "ml_notes.pdf",
+    "file_type": "pdf",
+    "page_number": 2,
+    "paragraph_index": 0,
+    "text": "Gradient descent updates model parameters iteratively in the opposite direction of the gradient: w_next = w - eta * grad(L)."
+  },
+  {
+    "chunk_id": "ml-p3-0",
+    "source_id": "src-ml",
+    "file_name": "ml_notes.pdf",
+    "file_type": "pdf",
+    "page_number": 3,
+    "paragraph_index": 0,
+    "text": "L2 regularization (Ridge) adds lambda * ||w||^2 to the loss to penalize large weights and reduce overfitting on high-dimensional data."
+  },
+  {
+    "chunk_id": "ml-p4-0",
+    "source_id": "src-ml",
+    "file_name": "ml_notes.pdf",
+    "file_type": "pdf",
+    "page_number": 4,
+    "paragraph_index": 0,
+    "text": "Cross-entropy loss measures the dissimilarity between predicted class probabilities and true one-hot labels in classification tasks."
+  },
+  {
+    "chunk_id": "thermo-p1-0",
+    "source_id": "src-thermo",
+    "file_name": "thermodynamics.pdf",
+    "file_type": "pdf",
+    "page_number": 1,
+    "paragraph_index": 0,
+    "text": "The First Law of Thermodynamics states that internal energy change dU equals heat added Q minus work done W by the system: dU = Q - W."
+  },
+  {
+    "chunk_id": "thermo-p2-0",
+    "source_id": "src-thermo",
+    "file_name": "thermodynamics.pdf",
+    "file_type": "pdf",
+    "page_number": 2,
+    "paragraph_index": 0,
+    "text": "The Second Law of Thermodynamics states that total entropy dS of an isolated system never decreases during spontaneous processes."
+  },
+  {
+    "chunk_id": "thermo-p3-0",
+    "source_id": "src-thermo",
+    "file_name": "thermodynamics.pdf",
+    "file_type": "pdf",
+    "page_number": 3,
+    "paragraph_index": 0,
+    "text": "Carnot efficiency eta_max = 1 - T_cold / T_hot defines the upper bound on thermal efficiency between two heat reservoirs measured in Kelvin."
+  },
+  {
+    "chunk_id": "la-s1-0",
+    "source_id": "src-la",
+    "file_name": "linear_algebra.pptx",
+    "file_type": "pptx",
+    "page_number": 1,
+    "paragraph_index": 0,
+    "text": "An eigenvector v of matrix A satisfies Av = lambda * v, where lambda is the corresponding scalar eigenvalue."
+  },
+  {
+    "chunk_id": "la-s2-0",
+    "source_id": "src-la",
+    "file_name": "linear_algebra.pptx",
+    "file_type": "pptx",
+    "page_number": 2,
+    "paragraph_index": 0,
+    "text": "The Spectral Theorem guarantees that every real symmetric matrix can be orthogonally diagonalized as A = Q Lambda Q^T with real eigenvalues."
+  },
+  {
+    "chunk_id": "la-s3-0",
+    "source_id": "src-la",
+    "file_name": "linear_algebra.pptx",
+    "file_type": "pptx",
+    "page_number": 3,
+    "paragraph_index": 0,
+    "text": "Singular Value Decomposition (SVD) factors any m x n matrix A into U Sigma V^T, where Sigma contains non-negative singular values."
+  }
+]

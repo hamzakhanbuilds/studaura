@@ -1,0 +1,30 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-paper: #faf8f5;
+  --bg-desk: #f2efe9;
+  --bg-surface: #ffffff;
+  --border-hairline: #e5e0d5;
+  --text-ink: #18181b;
+  --text-muted: #6e685f;
+  --accent-forest: #14532d;
+  --accent-amber: #b45309;
+  --accent-crimson: #9f1239;
+}
+
+html,
+body {
+  background-color: var(--bg-paper);
+  color: var(--text-ink);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+.font-editorial {
+  font-family: "Newsreader", "Iowan Old Style", "Georgia", "Times New Roman", serif;
+}
+
+.font-mono-code {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
