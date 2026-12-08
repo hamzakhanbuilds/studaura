@@ -1,1 +1,1 @@
-"""Ingestion package for VeriScholar."""
+"""Ingestion package for StudAura."""

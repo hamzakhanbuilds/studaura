@@ -33,7 +33,7 @@ def test_ocr_plugin_real_rapidocr_on_generated_image(tmp_path: Path) -> None:
     img_path = tmp_path / "sample.png"
     img = Image.new("RGB", (640, 160), color="white")
     draw = ImageDraw.Draw(img)
-    draw.text((40, 60), "VERISCHOLAR 2026", fill="black")
+    draw.text((40, 60), "STUDAURA 2026", fill="black")
     img.save(img_path)
 
     plugin = OCRPlugin()

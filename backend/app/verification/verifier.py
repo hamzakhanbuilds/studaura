@@ -1,4 +1,4 @@
-"""Deterministic citation-verification gate for VeriScholar responses."""
+"""Deterministic citation-verification gate for StudAura responses."""
 
 import re
 from typing import Literal

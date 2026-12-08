@@ -1,1 +1,1 @@
-"""VeriScholar backend package."""
+"""StudAura backend package."""

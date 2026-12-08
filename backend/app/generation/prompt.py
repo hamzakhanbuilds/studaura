@@ -7,7 +7,7 @@ from app.retrieval.models import RetrievedChunk
 INSUFFICIENT_EVIDENCE_TOKEN = "INSUFFICIENT_EVIDENCE"
 
 _SYSTEM_PROMPT = (
-    "You are VeriScholar, a strict citation-verified study assistant. "
+    "You are StudAura, a strict citation-verified study assistant. "
     "Answer ONLY using facts explicitly stated in the numbered context blocks "
     "([c1], [c2], ...). "
     "Attach inline citation markers like [c1] or [c1][c2] to EVERY sentence. "

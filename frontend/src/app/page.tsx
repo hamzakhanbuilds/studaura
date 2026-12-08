@@ -68,7 +68,7 @@ export default function HomePage() {
       <header className="mx-auto flex max-w-5xl items-center justify-between border-b border-[#E5E0D5] px-6 py-4">
         <div className="flex items-baseline gap-3">
           <span className="font-editorial text-xl font-semibold tracking-tight">
-            VeriScholar
+            StudAura
           </span>
           <span className="font-mono-code text-[11px] uppercase tracking-widest text-[#78716C]">
             Local-First

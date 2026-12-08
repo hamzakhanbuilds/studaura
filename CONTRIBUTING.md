@@ -1,4 +1,4 @@
-# Contributing to VeriScholar
+# Contributing to StudAura
 
 Thank you for helping make citation-verified, offline AI study tools accessible to students everywhere.
 

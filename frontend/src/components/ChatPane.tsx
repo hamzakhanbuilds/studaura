@@ -55,7 +55,7 @@ export function ChatPane({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          deck_name: "VeriScholar Study Deck",
+          deck_name: "StudAura Study Deck",
           cards: [
             {
               question: message.question ?? "Verified Concept",
@@ -73,7 +73,7 @@ export function ChatPane({
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
       anchor.href = url;
-      anchor.download = "verischolar-deck.apkg";
+      anchor.download = "studaura-deck.apkg";
       document.body.appendChild(anchor);
       anchor.click();
       anchor.remove();
@@ -229,7 +229,7 @@ export function ChatPane({
             </p>
             <p className="mt-2 text-xs leading-relaxed text-[#6E685F]">
               Every claim is checked against retrieved page and paragraph spans.
-              If your uploaded materials do not support an answer, VeriScholar
+              If your uploaded materials do not support an answer, StudAura
               refuses instead of guessing.
             </p>
           </div>

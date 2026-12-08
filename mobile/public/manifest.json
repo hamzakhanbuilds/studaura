@@ -1,0 +1,10 @@
+{
+  "name": "StudAura",
+  "short_name": "StudAura",
+  "description": "100% local-first, citation-verified study copilot.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF8F5",
+  "theme_color": "#14532D",
+  "orientation": "portrait"
+}

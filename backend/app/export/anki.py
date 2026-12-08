@@ -10,9 +10,9 @@ from pydantic import BaseModel, Field
 
 _MODEL_ID = 1607392319
 
-_VERISCHOLAR_MODEL = genanki.Model(
+_STUDAURA_MODEL = genanki.Model(
     _MODEL_ID,
-    "VeriScholar Citation Card",
+    "StudAura Citation Card",
     fields=[
         {"name": "Question"},
         {"name": "Answer"},
@@ -45,7 +45,7 @@ class AnkiCardInput(BaseModel):
 class AnkiExportRequest(BaseModel):
     """Request payload for POST /api/export/anki."""
 
-    deck_name: str = Field(default="VeriScholar Study Deck", min_length=1)
+    deck_name: str = Field(default="StudAura Study Deck", min_length=1)
     cards: list[AnkiCardInput] = Field(min_length=1)
 
 
@@ -63,7 +63,7 @@ def build_anki_deck_bytes(deck_name: str, cards: list[AnkiCardInput]) -> bytes:
             provenance += f", Paragraph {card.paragraph_index}"
 
         note = genanki.Note(
-            model=_VERISCHOLAR_MODEL,
+            model=_STUDAURA_MODEL,
             fields=[
                 html.escape(card.question),
                 html.escape(card.answer),

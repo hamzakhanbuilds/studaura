@@ -1,1 +1,1 @@
-"""VeriScholar backend test suite."""
+"""StudAura backend test suite."""

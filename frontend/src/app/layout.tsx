@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "VeriScholar — Citation-Verified Study Copilot",
+  title: "StudAura — Citation-Verified Study Copilot",
   description:
     "100% local-first, citation-verified study and research copilot powered by Ollama.",
 };

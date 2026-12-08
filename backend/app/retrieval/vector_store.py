@@ -32,7 +32,7 @@ class VectorStore:
         self,
         client: QdrantClient,
         *,
-        collection_name: str = "verischolar_chunks",
+        collection_name: str = "studaura_chunks",
         ollama_base_url: str = "http://localhost:11434",
         embedding_model: str = "nomic-embed-text",
         embed_fn: EmbedFn | None = None,

@@ -20,7 +20,7 @@ services:
       - DATA_DIR=/app/data
       - CORS_ORIGINS=["http://localhost:3000"]
     volumes:
-      - verischolar_data:/app/data
+      - studaura_data:/app/data
     depends_on:
       - ollama
     restart: unless-stopped
@@ -39,4 +39,4 @@ services:
 
 volumes:
   ollama_data:
-  verischolar_data:
+  studaura_data:

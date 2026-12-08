@@ -1,7 +1,7 @@
 # Phase 5: Open-Source Launch & Contributor Readiness
 
 ## Goal
-Package VeriScholar so developers immediately star, understand, and contribute to the repository—and FDE hiring managers see production rigor within 30 seconds.
+Package StudAura so developers immediately star, understand, and contribute to the repository—and FDE hiring managers see production rigor within 30 seconds.
 
 ## Tasks
 

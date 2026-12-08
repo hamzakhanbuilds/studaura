@@ -1,4 +1,4 @@
-"""Abstract base class for VeriScholar ingestion plugins."""
+"""Abstract base class for StudAura ingestion plugins."""
 
 from abc import ABC, abstractmethod
 from pathlib import Path

@@ -7,7 +7,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    """Runtime settings for VeriScholar backend."""
+    """Runtime settings for StudAura backend."""
 
     model_config = SettingsConfigDict(
         env_file=".env",
@@ -15,7 +15,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    APP_NAME: str = "VeriScholar"
+    APP_NAME: str = "StudAura"
     LOG_LEVEL: str = "INFO"
     OLLAMA_BASE_URL: str = "http://localhost:11434"
     EMBEDDING_MODEL: str = "nomic-embed-text"
@@ -30,7 +30,7 @@ class Settings(BaseSettings):
     @property
     def sqlite_path(self) -> Path:
         """Return the path to the SQLite database file."""
-        return self.DATA_DIR / "verischolar.db"
+        return self.DATA_DIR / "studaura.db"
 
     @property
     def qdrant_path(self) -> Path:

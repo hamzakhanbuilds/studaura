@@ -1,15 +1,15 @@
-# VeriScholar
+# StudAura
 
-![VeriScholar Demo](docs/assets/verischolar-demo.gif)
+![StudAura Demo](docs/assets/studaura-demo.gif)
 
 **100% local-first, citation-verified study & research copilot.**  
 Ingests textbooks, lecture slides, scanned notes, and past exam papers—and **strictly refuses to answer** unless every claim links to the exact page and paragraph in your source material.
 
 Zero cloud lock-in. Zero $\$20/\text{month}$ subscriptions. Zero hallucinated exam answers.
 
-## Why VeriScholar Exists
+## Why StudAura Exists
 
-Students in low-bandwidth or budget-constrained environments shouldn't have to choose between expensive cloud AI tools and hallucination-prone chatbots. VeriScholar runs entirely on your machine (via Ollama), verifies every generated claim against retrieved source spans before streaming it to the UI, and exports verified concepts directly to Anki (`.apkg`) flashcards.
+Students in low-bandwidth or budget-constrained environments shouldn't have to choose between expensive cloud AI tools and hallucination-prone chatbots. StudAura runs entirely on your machine (via Ollama), verifies every generated claim against retrieved source spans before streaming it to the UI, and exports verified concepts directly to Anki (`.apkg`) flashcards.
 
 ## Measured Benchmarks (Phase 3 Eval Suite)
 
@@ -26,8 +26,8 @@ Measured across the 24-case golden dataset (`backend/evals/dataset.jsonl` — di
 ## Quick Start (1 Command)
 
 ```bash
-git clone https://github.com/hamzakhanbuilds/verischolar.git
-cd verischolar
+git clone https://github.com/hamzakhanbuilds/studaura.git
+cd studaura
 docker compose up --build
 ```
 
@@ -49,6 +49,7 @@ Open `http://localhost:3000`, click **Open Study Workspace**, drop a textbook PD
 
 ## Build Roadmap & Contributing
 
+- [Phase 6 — Global Zero-Hardware Mobile App (Expo + PWA)](docs/phases/PHASE_6_GLOBAL_MOBILE_APP.md)
 - [Good First Issues](docs/GOOD_FIRST_ISSUES.md) — 10 scoped contributor issues ready for PRs.
 - [Contributing Guide](CONTRIBUTING.md)
 - [Architecture](ARCHITECTURE.md)

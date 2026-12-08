@@ -1,4 +1,4 @@
-# VeriScholar Architecture
+# StudAura Architecture
 
 ## Design Principles
 
@@ -37,7 +37,7 @@
 ## Directory Layout (Target)
 
 ```text
-verischolar/
+studaura/
 ├── AGENTS.md
 ├── ARCHITECTURE.md
 ├── CONTRIBUTING.md

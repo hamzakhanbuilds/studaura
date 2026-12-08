@@ -1,0 +1,28 @@
+{
+  "expo": {
+    "name": "StudAura",
+    "slug": "studaura",
+    "version": "0.1.0",
+    "scheme": "studaura",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "platforms": ["ios", "android", "web"],
+    "web": {
+      "bundler": "metro",
+      "output": "static"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSCameraUsageDescription": "StudAura uses the camera to scan textbook pages and handwritten notes offline."
+      }
+    },
+    "android": {
+      "permissions": ["CAMERA"]
+    }
+  }
+}

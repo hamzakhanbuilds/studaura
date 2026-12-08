@@ -120,7 +120,7 @@ export default function WorkspacePage() {
             href="/"
             className="font-editorial text-lg font-semibold tracking-tight text-[#18181B] hover:text-[#14532D]"
           >
-            VeriScholar
+            StudAura
           </Link>
           <span className="text-[#D6D0C4]">/</span>
           <select

@@ -1,4 +1,4 @@
-"""FastAPI application entrypoint for VeriScholar."""
+"""FastAPI application entrypoint for StudAura."""
 
 import logging
 from collections.abc import AsyncIterator
@@ -40,12 +40,12 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.settings = settings
     app.state.plugin_registry = PluginRegistry.discover()
 
-    logger.info("VeriScholar backend initialized")
+    logger.info("StudAura backend initialized")
     try:
         yield
     finally:
         qdrant_client.close()
-        logger.info("VeriScholar backend shutdown complete")
+        logger.info("StudAura backend shutdown complete")
 
 
 def create_app() -> FastAPI:

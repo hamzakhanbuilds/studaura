@@ -1,1 +1,1 @@
-"""VeriScholar automated RAG evaluation suite."""
+"""StudAura automated RAG evaluation suite."""

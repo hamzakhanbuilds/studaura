@@ -16,7 +16,7 @@ export async function POST(request: NextRequest) {
       "Content-Type": "application/octet-stream",
       "Content-Disposition":
         response.headers.get("Content-Disposition") ??
-        'attachment; filename="verischolar-deck.apkg"',
+        'attachment; filename="studaura-deck.apkg"',
     },
   });
 }

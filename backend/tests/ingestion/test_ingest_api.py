@@ -67,7 +67,7 @@ def test_ingest_pdf_and_pptx_persist_to_sqlite(tmp_path: Path, monkeypatch) -> N
         assert pptx_body["file_type"] == "pptx"
         assert pptx_body["chunk_count"] >= 2
 
-        with sqlite3.connect(tmp_path / "verischolar.db") as conn:
+        with sqlite3.connect(tmp_path / "studaura.db") as conn:
             sources_count = conn.execute("SELECT count(*) FROM sources;").fetchone()[0]
             fts_rows = conn.execute(
                 "SELECT file_name FROM chunks_fts WHERE chunks_fts MATCH 'Gradient';"

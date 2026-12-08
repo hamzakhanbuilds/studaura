@@ -1,6 +1,6 @@
 # Antigravity Agent Instructions (`AGENTS.md`)
 
-You are building **VeriScholar**, an open-source, 100% local-first, citation-verified study and research copilot.
+You are building **StudAura**, an open-source, 100% local-first, citation-verified study and research copilot.
 
 ## Execution Protocol
 

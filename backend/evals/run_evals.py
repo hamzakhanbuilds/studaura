@@ -1,4 +1,4 @@
-"""Automated RAG evaluation runner for VeriScholar (offline CI & live Ollama)."""
+"""Automated RAG evaluation runner for StudAura (offline CI & live Ollama)."""
 
 import argparse
 import hashlib
@@ -175,7 +175,7 @@ def format_markdown_report(metrics: EvalMetrics) -> str:
     """Format evaluation metrics as a Markdown summary table."""
     return "\n".join(
         [
-            f"### VeriScholar RAG Evaluation Report ({metrics.total_cases} cases)",
+            f"### StudAura RAG Evaluation Report ({metrics.total_cases} cases)",
             "",
             "| Metric | Score |",
             "| --- | --- |",
@@ -188,7 +188,7 @@ def format_markdown_report(metrics: EvalMetrics) -> str:
 
 def main() -> int:
     """CLI entrypoint for `python -m evals.run_evals`."""
-    parser = argparse.ArgumentParser(description="Run VeriScholar RAG evaluation suite.")
+    parser = argparse.ArgumentParser(description="Run StudAura RAG evaluation suite.")
     parser.add_argument("--live", action="store_true", help="Use live local Ollama models.")
     parser.add_argument("--min-citation-precision", type=float, default=0.90)
     parser.add_argument("--min-refusal-accuracy", type=float, default=0.90)

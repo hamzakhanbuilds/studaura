@@ -1,1 +1,1 @@
-"""FastAPI route modules for VeriScholar."""
+"""FastAPI route modules for StudAura."""

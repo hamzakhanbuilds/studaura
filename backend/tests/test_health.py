@@ -15,11 +15,11 @@ from app.main import create_app
 def test_settings_defaults() -> None:
     """Settings should provide expected local-first defaults."""
     settings = Settings()
-    assert settings.APP_NAME == "VeriScholar"
+    assert settings.APP_NAME == "StudAura"
     assert settings.OLLAMA_BASE_URL == "http://localhost:11434"
     assert settings.EMBEDDING_MODEL == "nomic-embed-text"
     assert settings.CHAT_MODEL == "qwen2.5:7b"
-    assert settings.sqlite_path == settings.DATA_DIR / "verischolar.db"
+    assert settings.sqlite_path == settings.DATA_DIR / "studaura.db"
     assert settings.qdrant_path == settings.DATA_DIR / "qdrant"
 
 

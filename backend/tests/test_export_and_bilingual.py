@@ -59,7 +59,7 @@ def test_export_anki_endpoint(tmp_path: Path, monkeypatch) -> None:
             )
 
         assert resp.status_code == 200
-        assert "verischolar-deck.apkg" in resp.headers["content-disposition"]
+        assert "studaura-deck.apkg" in resp.headers["content-disposition"]
         with zipfile.ZipFile(io.BytesIO(resp.content), "r") as zf:
             assert "media" in zf.namelist()
     finally:

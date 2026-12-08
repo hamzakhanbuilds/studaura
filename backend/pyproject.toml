@@ -1,7 +1,7 @@
 [project]
-name = "verischolar-backend"
+name = "studaura-backend"
 version = "0.1.0"
-description = "VeriScholar local-first, citation-verified study and research copilot backend"
+description = "StudAura local-first, citation-verified study and research copilot backend"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.115.0",

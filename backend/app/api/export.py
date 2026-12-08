@@ -15,6 +15,6 @@ def export_anki_deck(body: AnkiExportRequest) -> Response:
         content=apkg_bytes,
         media_type="application/octet-stream",
         headers={
-            "Content-Disposition": 'attachment; filename="verischolar-deck.apkg"',
+            "Content-Disposition": 'attachment; filename="studaura-deck.apkg"',
         },
     )

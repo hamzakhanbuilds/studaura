@@ -1,4 +1,4 @@
-# Good First Issues — VeriScholar
+# Good First Issues — StudAura
 
 Ready-to-post GitHub issue specifications for contributors. Each issue lists exact file paths, scope, and acceptance criteria.
 
