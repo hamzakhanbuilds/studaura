@@ -62,16 +62,22 @@ export class LocalLlamaProvider implements SynthesisProvider {
       return this.context;
     }
 
-    const modName = "llama.rn";
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const llamaRn = require(modName) as {
+    type LlamaRnModule = {
       initLlama?: (params: {
         model: string;
         n_ctx?: number;
         n_threads?: number;
       }) => Promise<LlamaContextLike>;
     };
-    if (!llamaRn.initLlama) {
+    // Optional native module (see ocr.ts): keeps Tier 1/2-only builds bundling.
+    let llamaRn: LlamaRnModule | null = null;
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      llamaRn = require("llama.rn") as LlamaRnModule;
+    } catch {
+      llamaRn = null;
+    }
+    if (!llamaRn?.initLlama) {
       throw new Error("llama.rn native module is not linked in this build.");
     }
     this.context = await llamaRn.initLlama({

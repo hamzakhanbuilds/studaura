@@ -19,13 +19,19 @@ export class MlKitOcrAdapter implements NativeOcrAdapter {
   readonly engineName = "google-ml-kit";
 
   async recognize(imageUri: string): Promise<OcrLine[]> {
-    // Dynamic require avoids bundling native binary on Web/iOS.
-    const modName = "@react-native-ml-kit/text-recognition";
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const mlkit = require(modName) as {
+    type MlKitModule = {
       default?: { recognize: (uri: string) => Promise<{ blocks?: Array<{ text: string; frame?: { left: number; top: number; width: number; height: number } }> }> };
     };
-    const recognizer = mlkit.default;
+    // Optional native module: a require() inside try/catch is treated by Metro as an
+    // optional dependency, so builds without ML Kit (web, Expo Go, iOS) still bundle.
+    let mlkit: MlKitModule | null = null;
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      mlkit = require("@react-native-ml-kit/text-recognition") as MlKitModule;
+    } catch {
+      mlkit = null;
+    }
+    const recognizer = mlkit?.default;
     if (!recognizer) {
       throw new Error("ML Kit Text Recognition native module is not linked.");
     }
@@ -54,12 +60,17 @@ export class AppleVisionOcrAdapter implements NativeOcrAdapter {
   readonly engineName = "apple-vision";
 
   async recognize(imageUri: string): Promise<OcrLine[]> {
-    const modName = "expo-text-extractor";
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const extractor = require(modName) as {
+    type TextExtractorModule = {
       extractTextFromImage?: (uri: string) => Promise<string[]>;
     };
-    if (!extractor.extractTextFromImage) {
+    let extractor: TextExtractorModule | null = null;
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      extractor = require("expo-text-extractor") as TextExtractorModule;
+    } catch {
+      extractor = null;
+    }
+    if (!extractor?.extractTextFromImage) {
       throw new Error("Apple Vision text extractor native module is not linked.");
     }
     const lines = await extractor.extractTextFromImage(imageUri);
