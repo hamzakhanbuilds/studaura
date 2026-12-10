@@ -43,3 +43,20 @@ def test_pptx_plugin_extracts_slides_tables_and_notes(tmp_path: Path) -> None:
 
     assert [c.paragraph_index for c in slide1_chunks] == list(range(len(slide1_chunks)))
     assert [c.paragraph_index for c in slide2_chunks] == list(range(len(slide2_chunks)))
+
+
+def test_pptx_plugin_extracts_text_inside_grouped_shapes(tmp_path: Path) -> None:
+    """Diagrams built from grouped text boxes are common in lecture decks."""
+    from pptx.util import Inches
+
+    pptx_path = tmp_path / "grouped.pptx"
+    prs = Presentation()
+    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    group = slide.shapes.add_group_shape()
+    box = group.shapes.add_textbox(Inches(1), Inches(1), Inches(3), Inches(1))
+    box.text_frame.text = "Krebs cycle produces NADH"
+    prs.save(pptx_path)
+
+    chunks = PPTXPlugin().extract(pptx_path)
+
+    assert any("Krebs cycle produces NADH" in c.text for c in chunks)

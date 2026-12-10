@@ -20,6 +20,24 @@ class PDFPlugin(IngestionPlugin):
         self._ocr_plugin = ocr_plugin or OCRPlugin()
         self._ocr_dpi = ocr_dpi
 
+    def _to_pdf_points(self, chunk: DocumentChunk) -> DocumentChunk:
+        """Rescale an OCR bbox from rendered-pixel space to PDF point space (72 per inch).
+
+        Text-layer bboxes from PyMuPDF are already in points, and the viewer draws every
+        highlight in points, so OCR boxes must use the same coordinate system.
+        """
+        if chunk.bbox is None:
+            return chunk
+        factor = 72.0 / float(self._ocr_dpi)
+        x0, y0, x1, y1 = chunk.bbox
+        scaled = (
+            round(x0 * factor, 2),
+            round(y0 * factor, 2),
+            round(x1 * factor, 2),
+            round(y1 * factor, 2),
+        )
+        return chunk.model_copy(update={"bbox": scaled})
+
     def supports(self, mime_type: str, extension: str) -> bool:
         """Return True for PDF documents."""
         return mime_type == "application/pdf" or extension == ".pdf"
@@ -73,13 +91,14 @@ class PDFPlugin(IngestionPlugin):
                     )
                     pixmap = page.get_pixmap(dpi=self._ocr_dpi)
                     png_bytes = pixmap.tobytes("png")
-                    page_chunks = self._ocr_plugin.extract_from_image_input(
+                    ocr_chunks = self._ocr_plugin.extract_from_image_input(
                         png_bytes,
                         source_id=resolved_source_id,
                         file_name=resolved_name,
                         file_type="pdf",
                         page_number=page_number,
                     )
+                    page_chunks = [self._to_pdf_points(chunk) for chunk in ocr_chunks]
 
                 chunks.extend(page_chunks)
 

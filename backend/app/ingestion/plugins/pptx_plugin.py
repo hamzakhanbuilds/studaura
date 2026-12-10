@@ -1,14 +1,26 @@
 """PowerPoint (.pptx) ingestion plugin preserving slide and paragraph provenance."""
 
+from collections.abc import Iterable, Iterator
 from pathlib import Path
+from typing import Any
 from uuid import uuid4
 
 from pptx import Presentation
+from pptx.enum.shapes import MSO_SHAPE_TYPE
 
 from app.ingestion.base import IngestionPlugin
 from app.ingestion.models import DocumentChunk
 
 _PPTX_MIME = "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+
+
+def _iter_shapes(shapes: Iterable[Any]) -> Iterator[Any]:
+    """Yield every shape on a slide, descending into grouped shapes."""
+    for shape in shapes:
+        if shape.shape_type == MSO_SHAPE_TYPE.GROUP:
+            yield from _iter_shapes(shape.shapes)
+        else:
+            yield shape
 
 
 class PPTXPlugin(IngestionPlugin):
@@ -52,7 +64,7 @@ class PPTXPlugin(IngestionPlugin):
                 )
                 paragraph_idx += 1
 
-            for shape in slide.shapes:
+            for shape in _iter_shapes(slide.shapes):
                 if shape.has_text_frame:
                     for paragraph in shape.text_frame.paragraphs:
                         add_chunk(paragraph.text)
