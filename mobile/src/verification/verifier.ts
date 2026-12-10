@@ -27,6 +27,7 @@ export interface VerificationResult {
 
 const CITATION_RE = /\[(c\d+)\]/g;
 const SENTENCE_SPLIT_RE = /(?<=[.!?])\s+/;
+const LEADING_MARKERS_RE = /^((?:\s*\[c\d+\])+)\s*/;
 const WORD_RE = /[a-z0-9]+/g;
 
 const STOPWORDS = new Set([
@@ -55,6 +56,28 @@ const STOPWORDS = new Set([
   "were",
   "with",
 ]);
+
+/**
+ * Split an answer into sentences, moving citation markers written after a period
+ * ("Claim one. [c1] Claim two. [c2]") back onto the sentence they belong to.
+ */
+export function splitSentences(answerText: string): string[] {
+  const raw = answerText
+    .split(SENTENCE_SPLIT_RE)
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0);
+
+  const sentences: string[] = [];
+  for (let part of raw) {
+    const match = LEADING_MARKERS_RE.exec(part);
+    if (match && sentences.length > 0) {
+      sentences[sentences.length - 1] += ` ${match[1].trim()}`;
+      part = part.slice(match[0].length).trim();
+    }
+    if (part) sentences.push(part);
+  }
+  return sentences;
+}
 
 function contentTokens(text: string): Set<string> {
   const matches = text.toLowerCase().match(WORD_RE) ?? [];
@@ -138,10 +161,7 @@ export class CitationVerifier {
       chunkMap.set(`c${idx + 1}`, chunk);
     });
 
-    const sentences = cleanedAnswer
-      .split(SENTENCE_SPLIT_RE)
-      .map((s) => s.trim())
-      .filter((s) => s.length > 0);
+    const sentences = splitSentences(cleanedAnswer);
 
     if (sentences.length === 0) {
       return this.refuse("Empty response.");

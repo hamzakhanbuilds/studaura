@@ -10,6 +10,7 @@ import {
 } from "react-native";
 import { detectDeviceTier, type DeviceProfile } from "@/core/deviceTier";
 import { exportAnkiCards } from "@/export/anki";
+import { buildOfflineDraft } from "@/generation/offlineDraft";
 import {
   FreeCloudProvider,
   type FreeCloudBackend,
@@ -97,7 +98,19 @@ export default function MobileHomeScreen() {
     if (!trimmed) return;
     setStatusMsg(null);
 
-    const retrieved = await store.searchBM25(trimmed, { topK: 5 });
+    let retrieved: RetrievedChunk[];
+    try {
+      retrieved = await store.searchBM25(trimmed, { topK: 5 });
+    } catch (err) {
+      setHits([]);
+      setVerification(null);
+      setStatusMsg(
+        err instanceof Error
+          ? `Offline library unavailable: ${err.message}`
+          : "Offline library unavailable.",
+      );
+      return;
+    }
     setHits(retrieved);
 
     if (retrieved.length === 0) {
@@ -107,9 +120,7 @@ export default function MobileHomeScreen() {
 
     // Tier 1: offline search only (no API key supplied)
     if (!apiKey.trim()) {
-      const top = retrieved[0];
-      const offlineDraft = `${top.text} [c1].`;
-      setVerification(verifier.verify(offlineDraft, retrieved));
+      setVerification(verifier.verify(buildOfflineDraft(retrieved), retrieved));
       return;
     }
 

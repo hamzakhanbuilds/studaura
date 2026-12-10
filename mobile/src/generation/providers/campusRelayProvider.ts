@@ -20,7 +20,9 @@ export class CampusRelayProvider implements SynthesisProvider {
 
   constructor(config: CampusRelayConfig) {
     this.relayBaseUrl = config.relayBaseUrl.replace(/\/+$/, "");
-    this.fetchFn = config.fetchFn ?? fetch;
+    // Wrap the global fetch: calling it as `this.fetchFn(...)` would bind `this` to
+    // the provider, which browsers reject with "Illegal invocation" (PWA/web build).
+    this.fetchFn = config.fetchFn ?? ((input, init) => fetch(input, init));
   }
 
   async synthesize(request: SynthesisRequest): Promise<string> {
