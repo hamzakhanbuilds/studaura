@@ -1,10 +1,10 @@
 # Good First Issues — StudAura
 
-Ready-to-post GitHub issue specifications for contributors. Each issue lists exact file paths, scope, and acceptance criteria.
+Ready-to-post GitHub issue specifications for contributors. Each issue lists exact file paths, scope, and acceptance criteria. Issues marked ✅ Done have shipped; the rest are open for contributors.
 
 ---
 
-## 1. Add Markdown & Jupyter Notebook (`.ipynb`) Ingestion Plugin
+## 1. Add Markdown & Jupyter Notebook (`.ipynb`) Ingestion Plugin ✅ Done
 - **Labels:** `good first issue`, `ingestion`, `backend`
 - **Target Files:**
   - `backend/app/ingestion/plugins/notebook_plugin.py`
@@ -14,7 +14,7 @@ Ready-to-post GitHub issue specifications for contributors. Each issue lists exa
   - `PluginRegistry.discover()` auto-loads `NotebookPlugin`.
   - Unit tests verify cell provenance and empty-cell skipping.
 
-## 2. Add YouTube / Lecture Transcript (`.vtt` / `.srt`) Ingestion Plugin
+## 2. Add YouTube / Lecture Transcript (`.vtt` / `.srt`) Ingestion Plugin ✅ Done
 - **Labels:** `good first issue`, `ingestion`, `backend`
 - **Target Files:**
   - `backend/app/ingestion/plugins/subtitle_plugin.py`
@@ -55,7 +55,7 @@ Ready-to-post GitHub issue specifications for contributors. Each issue lists exa
   - All interactive controls have descriptive `aria-label` attributes and visible focus rings.
   - `npm run typecheck` and `npm run lint` pass.
 
-## 6. Multi-Card Batch Anki Export from Chat History
+## 6. Multi-Card Batch Anki Export from Chat History ✅ Done
 - **Labels:** `good first issue`, `export`, `frontend`
 - **Target Files:**
   - `frontend/src/components/ChatPane.tsx`
@@ -64,7 +64,7 @@ Ready-to-post GitHub issue specifications for contributors. Each issue lists exa
   - Disabled when zero verified answers exist in the session.
   - Downloads a single `.apkg` containing all verified cards with source/page provenance.
 
-## 7. Add Source Deletion Endpoint & UI Button
+## 7. Add Source Deletion Endpoint & UI Button ✅ Done
 - **Labels:** `good first issue`, `api`, `backend`, `frontend`
 - **Target Files:**
   - `backend/app/api/sources.py`
@@ -83,7 +83,7 @@ Ready-to-post GitHub issue specifications for contributors. Each issue lists exa
 - **Acceptance Criteria:**
   - `python -m evals.run_evals` passes all CI thresholds (`Citation Precision >= 90%`, `Refusal Accuracy >= 90%`).
 
-## 9. Display Live `/api/metrics` Observability Drawer in Workspace
+## 9. Display Live `/api/metrics` Observability Drawer in Workspace ✅ Done
 - **Labels:** `good first issue`, `observability`, `frontend`
 - **Target Files:**
   - `frontend/src/app/api/metrics/route.ts`

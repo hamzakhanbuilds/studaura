@@ -31,13 +31,14 @@ cd studaura
 docker compose up --build
 ```
 
-Open `http://localhost:3000`, click **Open Study Workspace**, drop a textbook PDF, `.pptx` deck, or scanned image, and ask a question.
+Open `http://localhost:3000`, click **Open Study Workspace**, drop a textbook PDF, `.pptx` deck, scanned image, Markdown/Jupyter notes, or `.srt`/`.vtt` lecture transcript, and ask a question. Open **Metrics** in the workspace header for live p50/p95 latencies and the refusal rate, and use **Export all verified** to bundle every verified answer into one Anki deck.
 
 ## Core Engineering Highlights
 
 - **Deterministic Citation Gate:** Every response is verified against retrieved page/paragraph spans (`CitationVerifier`). Unsupported claims or low-RRF retrievals deterministically trigger: *"I couldn't find verified support for this in your uploaded materials."*
 - **Hybrid Retrieval + RRF:** Combines lexical search (SQLite `FTS5` BM25) with local dense embeddings (`Qdrant` + `nomic-embed-text`) and Reciprocal Rank Fusion so exact technical terms, formulas, and conceptual queries all hit.
-- **Modular Ingestion Plugins:** Clean `IngestionPlugin` interface (`PDFPlugin` with automatic OCR fallback, `PPTXPlugin`, `OCRPlugin` via `rapidocr-onnxruntime`) preserving `source_id`, `file_name`, `page_number`, `paragraph_index`, and `bbox`.
+- **Modular Ingestion Plugins:** Clean `IngestionPlugin` interface (`PDFPlugin` with automatic OCR fallback, `PPTXPlugin`, `OCRPlugin` via `rapidocr-onnxruntime`, `NotebookPlugin` for `.md`/`.ipynb`, `SubtitlePlugin` for `.srt`/`.vtt` lecture transcripts) preserving `source_id`, `file_name`, `page_number`, `paragraph_index`, and `bbox`.
+- **Source Library Management:** Delete a document from the workspace (`DELETE /api/sources/{id}`) to remove its SQLite/FTS5 rows, Qdrant vectors, and uploaded file.
 - **Automated RAG Evals & Telemetry:** Built-in CI evaluation harness (`python -m evals.run_evals`) and local SQLite `query_logs` (`GET /api/metrics`).
 - **Bilingual Concept Bridging & Anki Export:** Optional `target_language` bridging (keeps English technical terms while explaining intuition in Hindi/Spanish/French) and one-click `.apkg` flashcard export (`POST /api/export/anki`).
 
