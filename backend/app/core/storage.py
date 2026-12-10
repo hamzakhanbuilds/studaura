@@ -124,6 +124,36 @@ def save_source_and_chunks(
         conn.commit()
 
 
+def table_exists(db_path: Path, table: str) -> bool:
+    """Return True if db_path exists and contains the given table (without creating the file)."""
+    if not db_path.exists():
+        return False
+    with sqlite3.connect(db_path) as conn:
+        row = conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type IN ('table', 'view') AND name = ?",
+            (table,),
+        ).fetchone()
+    return row is not None
+
+
+def delete_source_records(db_path: Path, source_id: str) -> int | None:
+    """Delete a source and its chunks from SQLite + FTS5.
+
+    Returns the number of chunks removed, or None if the source does not exist.
+    """
+    if not table_exists(db_path, "sources"):
+        return None
+    with sqlite3.connect(db_path) as conn:
+        row = conn.execute("SELECT 1 FROM sources WHERE source_id = ?", (source_id,)).fetchone()
+        if row is None:
+            return None
+        deleted = conn.execute("DELETE FROM chunks WHERE source_id = ?", (source_id,)).rowcount
+        conn.execute("DELETE FROM chunks_fts WHERE source_id = ?", (source_id,))
+        conn.execute("DELETE FROM sources WHERE source_id = ?", (source_id,))
+        conn.commit()
+    return int(deleted)
+
+
 def check_sqlite(db_path: Path) -> dict[str, Any]:
     """Verify SQLite connectivity and FTS5 table availability."""
     try:

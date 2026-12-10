@@ -135,3 +135,28 @@ def test_ingest_rejects_unsupported_and_empty_files(tmp_path: Path, monkeypatch)
         assert empty.status_code == 400
     finally:
         get_settings.cache_clear()
+
+
+def test_ingest_corrupt_file_returns_422_and_leaves_no_orphans(
+    tmp_path: Path, monkeypatch
+) -> None:
+    """A broken PDF must give a clear client error, not a 500 and a stray upload on disk."""
+    monkeypatch.setenv("DATA_DIR", str(tmp_path))
+    get_settings.cache_clear()
+
+    try:
+        app = create_app()
+        with TestClient(app) as client:
+            resp = client.post(
+                "/api/ingest",
+                files={"file": ("broken.pdf", b"%PDF-1.4 this is not a pdf", "application/pdf")},
+            )
+            sources = client.get("/api/sources").json()
+
+        assert resp.status_code == 422
+        assert "broken.pdf" in resp.json()["detail"]
+        assert sources == []
+        uploads = tmp_path / "uploads"
+        assert not uploads.exists() or list(uploads.iterdir()) == []
+    finally:
+        get_settings.cache_clear()

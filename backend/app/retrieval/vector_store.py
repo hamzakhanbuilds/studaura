@@ -9,6 +9,7 @@ from qdrant_client.models import (
     Distance,
     FieldCondition,
     Filter,
+    FilterSelector,
     MatchValue,
     PointStruct,
     VectorParams,
@@ -18,6 +19,8 @@ from app.ingestion.models import DocumentChunk
 from app.retrieval.models import RetrievedChunk
 
 EmbedFn = Callable[[list[str]], list[list[float]]]
+
+DEFAULT_EMBED_BATCH_SIZE = 32
 
 
 def _qdrant_point_id(chunk_id: str) -> str:
@@ -36,8 +39,12 @@ class VectorStore:
         ollama_base_url: str = "http://localhost:11434",
         embedding_model: str = "nomic-embed-text",
         embed_fn: EmbedFn | None = None,
+        embed_batch_size: int = DEFAULT_EMBED_BATCH_SIZE,
     ) -> None:
+        if embed_batch_size < 1:
+            raise ValueError("embed_batch_size must be >= 1")
         self._client = client
+        self._embed_batch_size = embed_batch_size
         self._collection_name = collection_name
         self._ollama_base_url = ollama_base_url
         self._embedding_model = embedding_model
@@ -61,6 +68,13 @@ class VectorStore:
         """Embed and upsert DocumentChunks into Qdrant with full provenance payload."""
         if not chunks:
             return 0
+        indexed = 0
+        for start in range(0, len(chunks), self._embed_batch_size):
+            indexed += self._index_batch(chunks[start : start + self._embed_batch_size])
+        return indexed
+
+    def _index_batch(self, chunks: list[DocumentChunk]) -> int:
+        """Embed one batch so large documents never hit a single long Ollama request."""
         vectors = self._embed([chunk.text for chunk in chunks])
         if not vectors:
             return 0
@@ -85,6 +99,19 @@ class VectorStore:
         ]
         self._client.upsert(collection_name=self._collection_name, points=points)
         return len(points)
+
+    def delete_source(self, source_id: str) -> None:
+        """Remove every vector point that belongs to source_id."""
+        if not self._client.collection_exists(self._collection_name):
+            return
+        self._client.delete(
+            collection_name=self._collection_name,
+            points_selector=FilterSelector(
+                filter=Filter(
+                    must=[FieldCondition(key="source_id", match=MatchValue(value=source_id))]
+                )
+            ),
+        )
 
     def search(
         self,
