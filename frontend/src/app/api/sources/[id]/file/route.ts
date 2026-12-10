@@ -1,15 +1,20 @@
 import { NextRequest } from "next/server";
-
-const BACKEND_URL = process.env.BACKEND_URL ?? "http://localhost:8000";
+import { BACKEND_URL, backendUnavailable } from "@/lib/backend";
 
 export async function GET(
   _request: NextRequest,
   context: { params: Promise<{ id: string }> },
 ) {
   const { id } = await context.params;
-  const response = await fetch(`${BACKEND_URL}/api/sources/${id}/file`, {
-    cache: "no-store",
-  });
+  let response: Response;
+  try {
+    response = await fetch(
+      `${BACKEND_URL}/api/sources/${encodeURIComponent(id)}/file`,
+      { cache: "no-store" },
+    );
+  } catch (error) {
+    return backendUnavailable(error);
+  }
 
   return new Response(response.body, {
     status: response.status,

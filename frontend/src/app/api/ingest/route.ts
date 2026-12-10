@@ -1,14 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
-
-const BACKEND_URL = process.env.BACKEND_URL ?? "http://localhost:8000";
+import { proxyJson } from "@/lib/backend";
 
 export async function POST(request: NextRequest) {
-  const formData = await request.formData();
-  const response = await fetch(`${BACKEND_URL}/api/ingest`, {
-    method: "POST",
-    body: formData,
-  });
-
-  const data: unknown = await response.json();
-  return NextResponse.json(data, { status: response.status });
+  let formData: FormData;
+  try {
+    formData = await request.formData();
+  } catch {
+    return NextResponse.json(
+      { detail: "Expected a multipart upload with a 'file' field." },
+      { status: 400 },
+    );
+  }
+  return proxyJson("/api/ingest", { method: "POST", body: formData });
 }
