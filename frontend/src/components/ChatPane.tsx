@@ -378,6 +378,14 @@ export function ChatPane({
             </div>
 
             {msg.role === "assistant" &&
+              msg.verification_status === "refused" &&
+              msg.reason && (
+                <p className="mt-2 text-[11px] leading-snug text-rose-900/70">
+                  Why: {msg.reason}
+                </p>
+              )}
+
+            {msg.role === "assistant" &&
               msg.citations &&
               Object.keys(msg.citations).length > 0 && (
                 <div className="mt-3 space-y-1.5 border-t border-[#E5E0D5] pt-2.5">

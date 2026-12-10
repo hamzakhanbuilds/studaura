@@ -135,7 +135,10 @@ def query_documents(request: Request, body: QueryRequest) -> StreamingResponse:
             verification_status="refused",
             answer=REFUSAL_MESSAGE,
             citations={},
-            reason=f"LLM generation error: {exc}",
+            reason=(
+                f"The local model '{settings.CHAT_MODEL}' could not generate an answer. "
+                f"Check that Ollama is running and the model is pulled. ({exc})"
+            ),
         )
         log_query_telemetry(
             settings.sqlite_path,
