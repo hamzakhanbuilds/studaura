@@ -146,3 +146,11 @@ def test_hybrid_retriever_falls_back_to_bm25_if_vector_fails(tmp_path: Path) -> 
         assert hits[0].chunk_id == "c-bayes"
     finally:
         client.close()
+
+
+def test_fts5_query_keeps_non_ascii_tokens() -> None:
+    """Queries in Hindi, Spanish accents, etc. must not be silently dropped."""
+    from app.retrieval.bm25_store import _to_fts5_query
+
+    assert _to_fts5_query("प्रकाश संश्लेषण") == '"प्रकाश" OR "संश्लेषण"'
+    assert _to_fts5_query("¿Qué es la fotosíntesis?") == '"Qué" OR "es" OR "la" OR "fotosíntesis"'

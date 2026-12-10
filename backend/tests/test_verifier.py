@@ -106,3 +106,27 @@ def test_verifier_rejects_insufficient_evidence_token() -> None:
     assert result.verified is False
     assert result.verification_status == "refused"
     assert result.answer == REFUSAL_MESSAGE
+
+
+def test_verifier_accepts_markers_placed_after_sentence_punctuation() -> None:
+    """LLMs often write 'claim. [c1]'; the trailing marker belongs to the previous sentence."""
+    verifier = CitationVerifier(min_rrf_score=0.20, min_overlap=0.20)
+    answer = (
+        "Newton's second law defines net force as mass times acceleration. [c1] "
+        "In an isolated system, momentum is conserved. [c2]"
+    )
+    result = verifier.verify(answer, _sample_chunks())
+
+    assert result.verified is True, result.reason
+    assert result.grounded_sentences == 2
+    assert set(result.citations.keys()) == {"c1", "c2"}
+
+
+def test_verifier_still_rejects_leading_marker_without_previous_sentence() -> None:
+    """A marker can only be re-attached backwards; an uncited final sentence still refuses."""
+    verifier = CitationVerifier(min_rrf_score=0.20, min_overlap=0.20)
+    answer = "Net force equals mass times acceleration. [c1] Momentum is always conserved."
+    result = verifier.verify(answer, _sample_chunks())
+
+    assert result.verified is False
+    assert result.reason is not None and "Uncited sentence" in result.reason

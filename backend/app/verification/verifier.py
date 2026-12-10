@@ -12,6 +12,7 @@ REFUSAL_MESSAGE = "I couldn't find verified support for this in your uploaded ma
 
 _CITATION_RE = re.compile(r"\[(c\d+)\]")
 _SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+")
+_LEADING_MARKERS_RE = re.compile(r"^((?:\s*\[c\d+\])+)\s*")
 _WORD_RE = re.compile(r"[a-z0-9]+")
 
 _STOPWORDS = {
@@ -65,6 +66,25 @@ class VerificationResult(BaseModel):
     reason: str | None = None
     grounded_sentences: int = 0
     total_sentences: int = 0
+
+
+def split_sentences(answer_text: str) -> list[str]:
+    """Split an answer into sentences, re-attaching citations written after the period.
+
+    Models frequently emit ``"Claim one. [c1] Claim two. [c2]"``. A naive split on
+    sentence punctuation would leave ``"Claim one."`` uncited and move ``[c1]`` onto
+    the next sentence, so leading markers are moved back to the sentence they follow.
+    """
+    raw = [s.strip() for s in _SENTENCE_SPLIT_RE.split(answer_text) if s.strip()]
+    sentences: list[str] = []
+    for part in raw:
+        match = _LEADING_MARKERS_RE.match(part)
+        if match and sentences:
+            sentences[-1] = f"{sentences[-1]} {match.group(1).strip()}"
+            part = part[match.end() :].strip()
+        if part:
+            sentences.append(part)
+    return sentences
 
 
 def _content_tokens(text: str) -> set[str]:
@@ -129,7 +149,7 @@ class CitationVerifier:
             return self._refuse("Model reported insufficient evidence.")
 
         chunk_map = {f"c{idx}": chunk for idx, chunk in enumerate(retrieved_chunks, start=1)}
-        sentences = [s.strip() for s in _SENTENCE_SPLIT_RE.split(cleaned_answer) if s.strip()]
+        sentences = split_sentences(cleaned_answer)
         if not sentences:
             return self._refuse("Empty response.")
 
