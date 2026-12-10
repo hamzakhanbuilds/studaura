@@ -72,7 +72,9 @@ def build_anki_deck_bytes(deck_name: str, cards: list[AnkiCardInput]) -> bytes:
         )
         deck.add_note(note)
 
-    with tempfile.NamedTemporaryFile(suffix=".apkg", delete=True) as tmp:
-        package = genanki.Package(deck)
-        package.write_to_file(tmp.name)
-        return Path(tmp.name).read_bytes()
+    # A temp *directory* is used because an open NamedTemporaryFile cannot be
+    # re-opened by name on Windows, which made export fail for local Windows users.
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        apkg_path = Path(tmp_dir) / "deck.apkg"
+        genanki.Package(deck).write_to_file(str(apkg_path))
+        return apkg_path.read_bytes()
