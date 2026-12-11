@@ -28,10 +28,11 @@ async function sqliteStore() {
   return store;
 }
 
-describe.each([
-  ["memory", async () => new MemoryLibraryStore()],
-  ...(DatabaseSync ? ([["sqlite", sqliteStore]] as const) : []),
-])("flashcards in the %s library", (_name, open) => {
+type Opener = () => Promise<MemoryLibraryStore | MobileSqliteStore>;
+const LIBRARIES: [string, Opener][] = [["memory", async () => new MemoryLibraryStore()]];
+if (DatabaseSync) LIBRARIES.push(["sqlite", sqliteStore]);
+
+describe.each(LIBRARIES)("flashcards in the %s library", (_name, open) => {
   it("saves a new card that is due at once", async () => {
     const store = await open();
     await saveFlashcard(store, INPUT, NOW);
