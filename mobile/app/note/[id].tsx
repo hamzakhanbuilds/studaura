@@ -8,6 +8,11 @@ import { openLibrary } from "@/storage/library";
 import { Button, Card } from "@/ui/kit";
 import { colors, type } from "@/ui/theme";
 
+function goBack() {
+  if (router.canGoBack()) router.back();
+  else router.replace("/");
+}
+
 export default function NoteScreen() {
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -25,7 +30,7 @@ export default function NoteScreen() {
   async function remove() {
     const { store } = await openLibrary();
     await store.deleteSource(id);
-    router.back();
+    goBack();
   }
 
   function confirmRemove() {
@@ -45,7 +50,7 @@ export default function NoteScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <View style={[styles.top, { paddingTop: insets.top + 10 }]}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} style={styles.back}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => goBack()} style={styles.back}>
           <Ionicons name="chevron-back" size={22} color={colors.ink} />
         </Pressable>
         <Text style={styles.title} numberOfLines={1}>

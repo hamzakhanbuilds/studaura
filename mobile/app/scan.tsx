@@ -9,6 +9,11 @@ import { openLibrary } from "@/storage/library";
 import { Button, Card, Notice, tap } from "@/ui/kit";
 import { colors, radius, type } from "@/ui/theme";
 
+function goBack() {
+  if (router.canGoBack()) router.back();
+  else router.replace("/");
+}
+
 export default function ScanScreen() {
   const insets = useSafeAreaInsets();
   const { mode } = useLocalSearchParams<{ mode?: string }>();
@@ -81,7 +86,7 @@ export default function ScanScreen() {
       }
       setBusy(false);
       setMsg({ text: notes.join("\n"), tone: ok ? "green" : "red" });
-      if (ok && res.assets.length === ok) setTimeout(() => router.back(), 1100);
+      if (ok && res.assets.length === ok) setTimeout(() => goBack(), 1100);
     } catch {
       setBusy(false);
       setMsg({ text: "Files couldn't be opened.", tone: "red" });
@@ -96,7 +101,7 @@ export default function ScanScreen() {
       const r = await addScannedPages(pages, title || defaultTitle("Scan"));
       setBusy(false);
       setMsg({ text: r.message, tone: r.source ? "green" : "red" });
-      if (r.source) setTimeout(() => router.back(), 1100);
+      if (r.source) setTimeout(() => goBack(), 1100);
     } catch {
       setBusy(false);
       setMsg({
@@ -111,13 +116,13 @@ export default function ScanScreen() {
     const { store } = await openLibrary();
     await store.indexSourceAndChunks(source, chunks);
     setMsg({ text: "Sample biology notes added. Try asking 'What are stomata?'", tone: "green" });
-    setTimeout(() => router.back(), 1100);
+    setTimeout(() => goBack(), 1100);
   }
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <View style={[styles.top, { paddingTop: insets.top + 12 }]}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={() => router.back()} style={styles.close}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={() => goBack()} style={styles.close}>
           <Ionicons name="close" size={22} color={colors.ink} />
         </Pressable>
         <Text style={styles.topTitle}>Add notes</Text>
