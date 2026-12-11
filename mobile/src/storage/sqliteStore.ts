@@ -4,6 +4,7 @@ import type {
   SourceRecord,
 } from "@/ingestion/models";
 import type { ReviewCard } from "@/review/deck";
+import { queryTerms, rankByCoverage, stem } from "@/retrieval/terms";
 
 interface SqliteDbLike {
   execAsync(sql: string): Promise<void>;
@@ -11,13 +12,22 @@ interface SqliteDbLike {
   getAllAsync<T>(sql: string, params?: unknown[]): Promise<T[]>;
 }
 
-// Letters, combining marks (e.g. Devanagari matras), digits and underscore, in any script.
-const TOKEN_RE = /[\p{L}\p{M}\p{N}_]+/gu;
-
+/**
+ * Full-text query from the meaningful words only. Filler words like "what" and "the"
+ * used to be searched too, so nearly any paragraph matched any question.
+ * Each word is searched by its stem as a prefix, so "leaves" also finds "leaf..." forms.
+ */
 export function toFts5Query(rawQuery: string): string {
-  const tokens = rawQuery.match(TOKEN_RE) ?? [];
-  if (tokens.length === 0) return "";
-  return tokens.map((tok) => `"${tok}"`).join(" OR ");
+  const terms = queryTerms(rawQuery);
+  if (terms.length === 0) return "";
+  return terms
+    .map((t) => {
+      // English endings only: other scripts are searched word for word.
+      if (!/^[a-z0-9]+$/.test(t)) return `"${t.replace(/"/g, "")}"`;
+      const s = stem(t);
+      return s.length >= 3 ? `"${s}"*` : `"${s}"`;
+    })
+    .join(" OR ");
 }
 
 function parseBbox(raw: string | null): [number, number, number, number] | null {
@@ -212,6 +222,7 @@ export class MobileSqliteStore {
     if (!ftsQuery) return [];
 
     const topK = options.topK ?? 5;
+    // Fetch a wider pool, then keep the passages that cover the most of the question.
     const params: unknown[] = [ftsQuery];
     let sql = `
       SELECT c.chunk_id, c.source_id, c.file_name, c.file_type,
@@ -226,7 +237,7 @@ export class MobileSqliteStore {
       params.push(options.sourceId);
     }
     sql += ` ORDER BY bm25(chunks_fts) ASC LIMIT ?`;
-    params.push(topK);
+    params.push(Math.max(topK * 4, 20));
 
     const rows = await db.getAllAsync<{
       chunk_id: string;
@@ -239,8 +250,7 @@ export class MobileSqliteStore {
       text: string;
     }>(sql, params);
 
-    // Normalize rank-based score into (0, 1] matching RRF floor semantics.
-    return rows.map((row, idx) => {
+    const hits = rows.map((row, idx) => {
       const rank = idx + 1;
       const score = Math.round((1 / (1 + (rank - 1) * 0.25)) * 1000) / 1000;
       return {
@@ -256,5 +266,6 @@ export class MobileSqliteStore {
         bm25_rank: rank,
       };
     });
+    return rankByCoverage(query, hits).slice(0, topK);
   }
 }

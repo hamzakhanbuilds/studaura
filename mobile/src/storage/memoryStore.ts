@@ -5,18 +5,13 @@ import type {
 } from "@/ingestion/models";
 import type { ReviewCard } from "@/review/deck";
 
-const TOKEN_RE = /[\p{L}\p{M}\p{N}_]+/gu;
-// Question words match almost every paragraph, so they never decide a ranking.
-const STOPWORDS = new Set(
-  "a an and are as at be by does do for from how in is it of on or the this to was what when where which who why with explain simple words".split(
-    " ",
-  ),
-);
+import { rankByCoverage, STOPWORDS, stem, TOKEN_RE } from "@/retrieval/terms";
 
+// Question words match almost every paragraph, so they never decide a ranking.
 function terms(text: string): string[] {
-  return (text.toLowerCase().match(TOKEN_RE) ?? []).filter(
-    (t) => !STOPWORDS.has(t),
-  );
+  return (text.toLowerCase().match(TOKEN_RE) ?? [])
+    .filter((t) => !STOPWORDS.has(t))
+    .map(stem);
 }
 
 /**
@@ -98,9 +93,9 @@ export class MemoryLibraryStore {
       })
       .filter((s) => s.score > 0)
       .sort((x, y) => y.score - x.score)
-      .slice(0, options.topK ?? 5);
+      .slice(0, Math.max((options.topK ?? 5) * 4, 20));
 
-    return scored.map(({ chunk }, idx) => {
+    const hits = scored.map(({ chunk }, idx) => {
       const rank = idx + 1;
       return {
         chunk_id: chunk.chunk_id,
@@ -115,5 +110,6 @@ export class MemoryLibraryStore {
         bm25_rank: rank,
       };
     });
+    return rankByCoverage(query, hits).slice(0, options.topK ?? 5);
   }
 }
