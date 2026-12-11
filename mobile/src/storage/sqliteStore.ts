@@ -155,6 +155,13 @@ export class MobileSqliteStore {
     }
   }
 
+  async deleteSource(sourceId: string): Promise<void> {
+    const db = this.requireDb();
+    await db.runAsync(`DELETE FROM chunks_fts WHERE source_id = ?`, [sourceId]);
+    await db.runAsync(`DELETE FROM chunks WHERE source_id = ?`, [sourceId]);
+    await db.runAsync(`DELETE FROM sources WHERE source_id = ?`, [sourceId]);
+  }
+
   async saveCard(card: ReviewCard): Promise<void> {
     await this.requireDb().runAsync(
       `INSERT OR REPLACE INTO cards (card_id, card_json) VALUES (?, ?)`,

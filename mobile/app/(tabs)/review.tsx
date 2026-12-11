@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { router, useFocusEffect } from "expo-router";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   AccessibilityInfo,
   Animated,
   PanResponder,
   Platform,
   Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   View,
@@ -14,6 +14,8 @@ import { exportAnkiCards } from "@/export/anki";
 import { dueCards, type ReviewCard } from "@/review/deck";
 import { intervalDays, schedule, type Grade } from "@/review/schedule";
 import { openLibrary } from "@/storage/library";
+import { Button, EmptyState, Hero, ProgressBar, Screen, tap } from "@/ui/kit";
+import { colors, shadow } from "@/ui/theme";
 
 const SWIPE = 90;
 const nativeDriver = Platform.OS !== "web";
@@ -42,10 +44,26 @@ export default function ReviewScreen() {
   const reduceMotion = useRef(false);
   const busy = useRef(false);
 
+  const [total, setTotal] = useState(0);
+  const [doneCount, setDoneCount] = useState(0);
+
   useEffect(() => {
     void AccessibilityInfo.isReduceMotionEnabled().then((v) => (reduceMotion.current = v));
-    void openLibrary().then(async ({ store }) => setQueue(dueCards(await store.listCards())));
   }, []);
+
+  // Reload each time the tab opens, so newly saved cards show up.
+  useFocusEffect(
+    useCallback(() => {
+      void openLibrary().then(async ({ store }) => {
+        const all = await store.listCards();
+        const due = dueCards(all);
+        setTotal(all.length);
+        setQueue(due);
+        setDoneCount(0);
+        setFlipped(false);
+      });
+    }, []),
+  );
 
   const card = queue?.[0];
 
@@ -70,9 +88,11 @@ export default function ReviewScreen() {
       const updated = { ...card, ...schedule(card, g, new Date()) };
       const { store } = await openLibrary();
       await store.saveCard(updated);
+      tap();
       drag.setValue(0);
       turn.setValue(0);
       setFlipped(false);
+      if (g !== 1) setDoneCount((n) => n + 1);
       setMessage(null);
       // A forgotten card is asked again before the session ends.
       setQueue((q) => (q ? [...q.slice(1), ...(g === 1 ? [updated] : [])] : q));
@@ -118,20 +138,35 @@ export default function ReviewScreen() {
 
   const now = new Date();
 
+  const left = queue?.length ?? 0;
+
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      {queue && !card && (
-        <View style={styles.done}>
-          <Text style={styles.doneTitle}>All caught up</Text>
-          <Text style={styles.caption}>Nothing to review right now. Come back tomorrow.</Text>
-        </View>
+    <Screen
+      header={
+        <Hero
+          title="Review"
+          subtitle={card ? `${left} card${left === 1 ? "" : "s"} to go` : `${total} flashcard${total === 1 ? "" : "s"} saved`}
+        >
+          {card ? <ProgressBar value={doneCount / Math.max(1, doneCount + left)} /> : null}
+        </Hero>
+      }
+    >
+      {queue && !card && total === 0 && (
+        <EmptyState
+          icon="layers"
+          title="No flashcards yet"
+          text="Ask a question, then tap 'Save as flashcard'. StudAura schedules reviews so you remember for longer."
+        >
+          <Button label="Ask a question" icon="sparkles" onPress={() => router.push("/ask")} style={{ alignSelf: "stretch", marginTop: 6 }} />
+        </EmptyState>
+      )}
+
+      {queue && !card && total > 0 && (
+        <EmptyState icon="checkmark-done" title="All caught up" text={doneCount ? `Nice work: ${doneCount} reviewed. Come back later for the next ones.` : "Nothing is due right now. StudAura will bring cards back just before you'd forget them."} />
       )}
 
       {card && (
         <>
-          <Text style={styles.caption}>
-            {queue.length} card{queue.length === 1 ? "" : "s"} to go
-          </Text>
           <Animated.View
             {...pan.panHandlers}
             style={{
@@ -143,15 +178,13 @@ export default function ReviewScreen() {
               ],
             }}
           >
-            <Pressable accessibilityRole="button" onPress={flip} style={styles.card}>
-              <Text style={styles.side}>{flipped ? "Answer" : "Question"}</Text>
-              <Text style={flipped ? styles.answer : styles.question}>
-                {flipped ? card.answer : card.question}
-              </Text>
-              <Text style={styles.caption}>
-                {flipped
-                  ? `${card.fileName}, page ${card.pageNumber}`
-                  : "Think of your answer, then tap to check"}
+            <Pressable accessibilityRole="button" onPress={flip} style={[styles.card, flipped && styles.cardBack]}>
+              <View style={[styles.sidePill, flipped && { backgroundColor: colors.amber }]}>
+                <Text style={[styles.side, flipped && { color: colors.navy }]}>{flipped ? "ANSWER" : "QUESTION"}</Text>
+              </View>
+              <Text style={flipped ? styles.answer : styles.question}>{flipped ? card.answer : card.question}</Text>
+              <Text style={[styles.caption, flipped && { color: "#B8C4DC" }]}>
+                {flipped ? `${card.fileName} · page ${card.pageNumber}` : "Think of your answer, then tap to check"}
               </Text>
             </Pressable>
           </Animated.View>
@@ -165,19 +198,17 @@ export default function ReviewScreen() {
                     accessibilityRole="button"
                     accessibilityLabel={`${label}, see again in ${waitLabel(card, g, now)}`}
                     onPress={() => void grade(g)}
-                    style={[styles.grade, g === 1 && styles.again]}
+                    style={({ pressed }) => [styles.grade, { backgroundColor: GRADE_COLORS[g][0] }, pressed && { opacity: 0.8 }]}
                   >
-                    <Text style={styles.gradeText}>{label}</Text>
-                    <Text style={styles.gradeWait}>{waitLabel(card, g, now)}</Text>
+                    <Text style={[styles.gradeText, { color: GRADE_COLORS[g][1] }]}>{label}</Text>
+                    <Text style={[styles.gradeWait, { color: GRADE_COLORS[g][1] }]}>{waitLabel(card, g, now)}</Text>
                   </Pressable>
                 ))}
               </View>
               <Text style={styles.hint}>Or swipe: right for Good, left for Again</Text>
             </>
           ) : (
-            <Pressable accessibilityRole="button" onPress={flip} style={styles.show}>
-              <Text style={styles.showText}>Show answer</Text>
-            </Pressable>
+            <Button label="Show answer" icon="eye" onPress={flip} />
           )}
         </>
       )}
@@ -188,48 +219,43 @@ export default function ReviewScreen() {
         </Text>
       )}
 
-      {queue && (
+      {total > 0 && (
         <Pressable accessibilityRole="button" onPress={() => void exportAll()} style={styles.link}>
           <Text style={styles.linkText}>Export all cards to Anki</Text>
         </Pressable>
       )}
-    </ScrollView>
+    </Screen>
   );
 }
 
+const GRADE_COLORS: Record<Grade, [string, string]> = {
+  1: [colors.redSoft, colors.red],
+  2: [colors.amberSoft, colors.amberDeep],
+  3: [colors.greenSoft, colors.green],
+  4: [colors.blueSoft, colors.blue],
+};
+
 const styles = StyleSheet.create({
-  container: { padding: 16, gap: 14 },
-  caption: { fontSize: 13, color: "#6E685F", lineHeight: 18 },
+  caption: { fontSize: 13, color: colors.muted, lineHeight: 18 },
   card: {
-    minHeight: 280,
-    backgroundColor: "#FFFFFF",
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: "#E5E0D5",
-    padding: 20,
+    minHeight: 300,
+    backgroundColor: colors.surface,
+    borderRadius: 26,
+    padding: 24,
     justifyContent: "space-between",
-    gap: 16,
+    gap: 18,
+    ...shadow,
   },
-  side: { fontSize: 12, fontWeight: "700", color: "#14532D" },
-  question: { fontSize: 22, fontWeight: "600", color: "#18181B", lineHeight: 30 },
-  answer: { fontSize: 16, color: "#18181B", lineHeight: 24 },
+  cardBack: { backgroundColor: colors.navy2 },
+  sidePill: { alignSelf: "flex-start", backgroundColor: colors.blueSoft, borderRadius: 8, paddingHorizontal: 9, paddingVertical: 3 },
+  side: { fontSize: 11, fontWeight: "800", color: colors.navy2, letterSpacing: 0.8 },
+  question: { fontSize: 24, fontWeight: "700", color: colors.ink, lineHeight: 32, letterSpacing: -0.3 },
+  answer: { fontSize: 18, color: "#fff", lineHeight: 27 },
   row: { flexDirection: "row", gap: 8 },
-  grade: {
-    flex: 1,
-    borderWidth: 1,
-    borderColor: "#14532D",
-    borderRadius: 8,
-    paddingVertical: 10,
-    alignItems: "center",
-  },
-  again: { borderColor: "#9F1239" },
-  gradeText: { fontSize: 14, fontWeight: "700", color: "#18181B" },
-  gradeWait: { fontSize: 12, color: "#6E685F" },
-  show: { backgroundColor: "#14532D", borderRadius: 8, paddingVertical: 13, alignItems: "center" },
-  showText: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
-  hint: { fontSize: 12, color: "#6E685F", textAlign: "center" },
-  done: { alignItems: "center", gap: 6, paddingVertical: 60 },
-  doneTitle: { fontSize: 20, fontWeight: "700", color: "#18181B" },
+  grade: { flex: 1, borderRadius: 16, paddingVertical: 12, alignItems: "center", gap: 2 },
+  gradeText: { fontSize: 15, fontWeight: "800" },
+  gradeWait: { fontSize: 12, fontWeight: "600" },
+  hint: { fontSize: 12, color: colors.muted, textAlign: "center" },
   link: { alignItems: "center", paddingVertical: 10 },
-  linkText: { color: "#14532D", fontSize: 13, fontWeight: "600" },
+  linkText: { color: colors.blue, fontSize: 14, fontWeight: "700" },
 });

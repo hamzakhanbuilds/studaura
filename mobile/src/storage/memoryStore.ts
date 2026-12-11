@@ -45,6 +45,11 @@ export class MemoryLibraryStore {
     this.chunks.set(source.source_id, [...chunks]);
   }
 
+  async deleteSource(sourceId: string): Promise<void> {
+    this.sources.delete(sourceId);
+    this.chunks.delete(sourceId);
+  }
+
   async listSources(): Promise<SourceRecord[]> {
     return [...this.sources.values()].sort((a, b) =>
       b.created_at.localeCompare(a.created_at),

@@ -59,3 +59,26 @@ describe.each(LIBRARIES)("flashcards in the %s library", (_name, open) => {
     expect(dueCards(cards, NOW)).toHaveLength(0);
   });
 });
+
+describe.each(LIBRARIES)("removing notes from the %s library", (_name, open) => {
+  it("deletes a note and its passages so search no longer finds them", async () => {
+    const store = await open();
+    const now = NOW.toISOString();
+    const chunk = (id: string, src: string, text: string) => ({
+      chunk_id: id, source_id: src, file_name: src, file_type: "txt", page_number: 1,
+      paragraph_index: 0, bbox: null, text, ocr_confidence: null, created_at: now,
+    });
+    await store.indexSourceAndChunks(
+      { source_id: "a", file_name: "a", file_type: "txt", chunk_count: 1, created_at: now },
+      [chunk("a-1", "a", "Mitochondria release energy from glucose.")],
+    );
+    await store.indexSourceAndChunks(
+      { source_id: "b", file_name: "b", file_type: "txt", chunk_count: 1, created_at: now },
+      [chunk("b-1", "b", "Ribosomes build proteins.")],
+    );
+    await store.deleteSource("a");
+    expect((await store.listSources()).map((s) => s.source_id)).toEqual(["b"]);
+    expect(await store.searchBM25("mitochondria energy")).toHaveLength(0);
+    expect(await store.searchBM25("ribosomes proteins")).toHaveLength(1);
+  });
+});
