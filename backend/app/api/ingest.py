@@ -44,20 +44,34 @@ async def ingest_document(
     file: Annotated[UploadFile, File()],
 ) -> IngestResponse:
     """Upload a document, extract provenance-preserving chunks, and persist to SQLite."""
-    settings: Settings = getattr(request.app.state, "settings", None) or get_settings()
-    registry: PluginRegistry | None = getattr(request.app.state, "plugin_registry", None)
-    if registry is None:
-        registry = PluginRegistry.discover()
-
     if not file.filename:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Uploaded file must have a filename.",
         )
+    payload = await file.read()
+    return await ingest_payload(
+        request,
+        file_name=Path(file.filename).name,
+        mime_type=file.content_type or "",
+        payload=payload,
+    )
 
-    file_name = Path(file.filename).name
+
+async def ingest_payload(
+    request: Request,
+    *,
+    file_name: str,
+    mime_type: str,
+    payload: bytes,
+) -> IngestResponse:
+    """Run the shared ingestion pipeline on raw bytes (uploads and bundled samples)."""
+    settings: Settings = getattr(request.app.state, "settings", None) or get_settings()
+    registry: PluginRegistry | None = getattr(request.app.state, "plugin_registry", None)
+    if registry is None:
+        registry = PluginRegistry.discover()
+
     extension = Path(file_name).suffix.lower()
-    mime_type = file.content_type or ""
 
     try:
         plugin = registry.get_plugin(mime_type=mime_type, extension=extension)
@@ -67,7 +81,6 @@ async def ingest_document(
             detail=str(exc),
         ) from exc
 
-    payload = await file.read()
     if not payload:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,

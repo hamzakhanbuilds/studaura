@@ -31,7 +31,7 @@ cd studaura
 docker compose up --build
 ```
 
-Open `http://localhost:3000`, click **Open Study Workspace**, drop a textbook PDF, `.pptx` deck, scanned image, Markdown/Jupyter notes, or `.srt`/`.vtt` lecture transcript, and ask a question. Open **Metrics** in the workspace header for live p50/p95 latencies and the refusal rate, and use **Export all verified** to bundle every verified answer into one Anki deck.
+Open `http://localhost:3000`. The home page shows a plain-language setup checklist (with copy-paste commands for the local AI models) and a **Try it with sample notes** button, so a first-time student gets a cited answer before uploading anything. Then click **Start studying**, drop a textbook PDF, `.pptx` deck, scanned image, Markdown/Jupyter notes, or `.srt`/`.vtt` lecture transcript, and ask a question. Open **Metrics** in the workspace header for live p50/p95 latencies and the refusal rate, and use **Export all verified** to bundle every verified answer into one Anki deck.
 
 ## Core Engineering Highlights
 

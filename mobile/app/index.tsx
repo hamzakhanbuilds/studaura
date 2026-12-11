@@ -17,13 +17,44 @@ import {
 } from "@/generation/providers/freeCloudProvider";
 import type { RetrievedChunk, SourceRecord } from "@/ingestion/models";
 import { extractChunksFromImage } from "@/ingestion/ocr";
+import {
+  buildSampleNotes,
+  SAMPLE_QUESTIONS,
+  SAMPLE_SOURCE_ID,
+} from "@/samples/photosynthesis";
+import { MemoryLibraryStore } from "@/storage/memoryStore";
 import { MobileSqliteStore } from "@/storage/sqliteStore";
+import { describeDevice, explainRefusal } from "@/ui/plain";
 import {
   CitationVerifier,
   type VerificationResult,
 } from "@/verification/verifier";
 
-const store = new MobileSqliteStore();
+interface LibraryStore {
+  init(): Promise<void>;
+  indexSourceAndChunks: MobileSqliteStore["indexSourceAndChunks"];
+  listSources: MobileSqliteStore["listSources"];
+  searchBM25: MobileSqliteStore["searchBM25"];
+}
+
+let store: LibraryStore = new MobileSqliteStore();
+
+/** Open on-device SQLite, or fall back to an in-memory library (web preview). */
+async function openLibrary(): Promise<boolean> {
+  try {
+    await Promise.race([
+      store.init(),
+      new Promise((_, reject) =>
+        setTimeout(() => reject(new Error("SQLite timed out")), 4000),
+      ),
+    ]);
+    return true;
+  } catch {
+    store = new MemoryLibraryStore();
+    await store.init();
+    return false;
+  }
+}
 const verifier = new CitationVerifier({ minScore: 0.2, minOverlap: 0.2 });
 
 export default function MobileHomeScreen() {
@@ -37,6 +68,8 @@ export default function MobileHomeScreen() {
   const [cloudBackend, setCloudBackend] = useState<FreeCloudBackend>("gemini");
   const [apiKey, setApiKey] = useState("");
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [persistent, setPersistent] = useState(true);
+  const [showCloud, setShowCloud] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -44,9 +77,12 @@ export default function MobileHomeScreen() {
       const detected = await detectDeviceTier({ isOnline: true });
       if (active) setProfile(detected);
       try {
-        await store.init();
+        const saved = await openLibrary();
         const existing = await store.listSources();
-        if (active) setSources(existing);
+        if (active) {
+          setPersistent(saved);
+          setSources(existing);
+        }
       } catch {
         // Web/test environments without native expo-sqlite still render cleanly.
       }
@@ -57,13 +93,20 @@ export default function MobileHomeScreen() {
     };
   }, []);
 
+  async function handleLoadSample() {
+    const { source, chunks } = buildSampleNotes();
+    await store.indexSourceAndChunks(source, chunks);
+    setSources(await store.listSources());
+    setStatusMsg("Sample notes added. Tap a question below to try it.");
+  }
+
   async function handleCameraScan() {
     setStatusMsg(null);
     try {
       const ImagePicker = await import("expo-image-picker");
       const perm = await ImagePicker.requestCameraPermissionsAsync();
       if (!perm.granted) {
-        setStatusMsg("Camera permission denied.");
+        setStatusMsg("StudAura needs the camera to scan your notes. You can allow it in Settings.");
         return;
       }
       const capture = await ImagePicker.launchCameraAsync({ quality: 0.85 });
@@ -87,14 +130,21 @@ export default function MobileHomeScreen() {
         chunks,
       );
       setSources(await store.listSources());
-      setStatusMsg(`Indexed ${chunks.length} OCR lines from ${fileName}.`);
-    } catch (err) {
-      setStatusMsg(err instanceof Error ? err.message : "Camera OCR failed.");
+      setStatusMsg(
+        chunks.length > 0
+          ? `Added ${chunks.length} lines from your photo.`
+          : "We couldn't read any text. Try a sharper, well-lit photo.",
+      );
+    } catch {
+      setStatusMsg(
+        "Scanning isn't available here. Install the StudAura app on your phone to scan notes.",
+      );
     }
   }
 
-  async function handleSearchAndVerify() {
-    const trimmed = query.trim();
+  async function handleSearchAndVerify(asked?: string) {
+    const trimmed = (asked ?? query).trim();
+    if (asked) setQuery(asked);
     if (!trimmed) return;
     setStatusMsg(null);
 
@@ -105,9 +155,7 @@ export default function MobileHomeScreen() {
       setHits([]);
       setVerification(null);
       setStatusMsg(
-        err instanceof Error
-          ? `Offline library unavailable: ${err.message}`
-          : "Offline library unavailable.",
+        "Your notes library couldn't open. Close and reopen StudAura, then try again.",
       );
       return;
     }
@@ -136,8 +184,11 @@ export default function MobileHomeScreen() {
         chunks: retrieved.slice(0, 3),
       });
       setVerification(verifier.verify(rawAnswer, retrieved));
-    } catch (err) {
-      setStatusMsg(err instanceof Error ? err.message : "Synthesis failed.");
+    } catch {
+      setStatusMsg(
+        "The free AI key didn't work, so here is the matching passage instead. Check the key and try again.",
+      );
+      setVerification(verifier.verify(buildOfflineDraft(retrieved), retrieved));
     }
   }
 
@@ -145,92 +196,98 @@ export default function MobileHomeScreen() {
     if (!verification || !verification.verified) return;
     const first = Object.values(verification.citations)[0];
     if (!first) return;
-    await exportAnkiCards([
-      {
-        question: query.trim() || "Verified Concept",
-        answer: verification.answer,
-        fileName: first.file_name,
-        pageNumber: first.page_number,
-        paragraphIndex: first.paragraph_index,
-      },
-    ]);
-    setStatusMsg("Exported study card to Anki.");
+    try {
+      await exportAnkiCards([
+        {
+          question: query.trim() || "Verified Concept",
+          answer: verification.answer,
+          fileName: first.file_name,
+          pageNumber: first.page_number,
+          paragraphIndex: first.paragraph_index,
+        },
+      ]);
+      setStatusMsg("Saved as a flashcard for the Anki app.");
+    } catch {
+      setStatusMsg("Saving flashcards needs the StudAura app on your phone.");
+    }
   }
+
+  const hasSample = sources.some((s) => s.source_id === SAMPLE_SOURCE_ID);
+  const citations = verification ? Object.values(verification.citations) : [];
 
   return (
     <SafeAreaView style={styles.safe}>
       <ScrollView contentContainerStyle={styles.container}>
         <View style={styles.header}>
           <Text style={styles.title}>StudAura</Text>
-          <Text style={styles.subtitle}>
-            {profile?.tierLabel ?? "Detecting device capabilities..."}
+          <Text style={styles.lead}>
+            Ask questions about your own notes. Every answer shows the page it came from,
+            and StudAura never makes things up.
           </Text>
-          {profile?.reason && (
-            <Text style={styles.caption}>{profile.reason}</Text>
+          <Text style={styles.subtitle}>{describeDevice(profile)}</Text>
+        </View>
+
+        <View style={styles.card}>
+          <Text style={styles.sectionLabel}>Your notes ({sources.length})</Text>
+          <Pressable
+            accessibilityRole="button"
+            style={styles.primaryBtn}
+            onPress={() => void handleCameraScan()}
+          >
+            <Text style={styles.primaryBtnText}>📷 Scan a page with your camera</Text>
+          </Pressable>
+          {!hasSample && (
+            <Pressable
+              accessibilityRole="button"
+              style={styles.secondaryBtn}
+              onPress={() => void handleLoadSample()}
+            >
+              <Text style={styles.secondaryBtnText}>No notes handy? Try sample biology notes</Text>
+            </Pressable>
+          )}
+          {sources.map((src) => (
+            <Text key={src.source_id} style={styles.sourceItem}>
+              • {src.file_name} ({src.chunk_count} section{src.chunk_count === 1 ? "" : "s"})
+            </Text>
+          ))}
+          {!persistent && (
+            <Text style={styles.caption}>
+              Preview mode: notes stay only until you close this page.
+            </Text>
           )}
         </View>
 
         <View style={styles.card}>
-          <Text style={styles.sectionLabel}>
-            1. Offline Library ({sources.length} sources)
-          </Text>
-          <Pressable style={styles.primaryBtn} onPress={() => void handleCameraScan()}>
-            <Text style={styles.primaryBtnText}>Scan Notes with Camera OCR</Text>
-          </Pressable>
-          {sources.map((src) => (
-            <Text key={src.source_id} style={styles.sourceItem}>
-              • {src.file_name} ({src.chunk_count} spans)
-            </Text>
-          ))}
-        </View>
-
-        <View style={styles.card}>
-          <Text style={styles.sectionLabel}>
-            2. Tier 2 Free-Cloud Key (Optional — Top-3 Chunks Only)
-          </Text>
-          <View style={styles.row}>
-            {(["gemini", "groq", "openrouter"] as FreeCloudBackend[]).map((b) => (
-              <Pressable
-                key={b}
-                onPress={() => setCloudBackend(b)}
-                style={[
-                  styles.chip,
-                  cloudBackend === b && styles.chipActive,
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.chipText,
-                    cloudBackend === b && styles.chipTextActive,
-                  ]}
-                >
-                  {b}
-                </Text>
-              </Pressable>
-            ))}
-          </View>
-          <TextInput
-            value={apiKey}
-            onChangeText={setApiKey}
-            secureTextEntry
-            placeholder="Paste your free API key (stays on device)"
-            style={styles.input}
-          />
-        </View>
-
-        <View style={styles.card}>
-          <Text style={styles.sectionLabel}>3. Citation-Verified Query</Text>
+          <Text style={styles.sectionLabel}>Ask your notes</Text>
           <TextInput
             value={query}
             onChangeText={setQuery}
-            placeholder="Ask a question from your scanned notes..."
+            onSubmitEditing={() => void handleSearchAndVerify()}
+            returnKeyType="search"
+            accessibilityLabel="Your question"
+            placeholder="For example: What is chlorophyll?"
             style={styles.input}
           />
+          {hasSample && (
+            <View style={styles.wrapRow}>
+              {SAMPLE_QUESTIONS.map((q) => (
+                <Pressable
+                  key={q}
+                  accessibilityRole="button"
+                  onPress={() => void handleSearchAndVerify(q)}
+                  style={styles.chip}
+                >
+                  <Text style={styles.chipText}>{q}</Text>
+                </Pressable>
+              ))}
+            </View>
+          )}
           <Pressable
+            accessibilityRole="button"
             style={styles.forestBtn}
             onPress={() => void handleSearchAndVerify()}
           >
-            <Text style={styles.primaryBtnText}>Search &amp; Verify</Text>
+            <Text style={styles.primaryBtnText}>Ask</Text>
           </Pressable>
 
           {verification && (
@@ -241,40 +298,90 @@ export default function MobileHomeScreen() {
               ]}
             >
               <Text style={styles.statusPill}>
-                {verification.verified
-                  ? "VERIFIED IN SOURCES"
-                  : "UNVERIFIED / NOT IN SOURCES"}
+                {verification.verified ? "✓ Found in your notes" : "Not found in your notes"}
               </Text>
               <Text style={styles.answerText}>{verification.answer}</Text>
+              {!verification.verified && (
+                <Text style={styles.caption}>{explainRefusal(verification.reason)}</Text>
+              )}
+              {citations.map((c) => (
+                <Text key={c.marker} style={styles.hitLine}>
+                  [{c.marker}] {c.file_name}, page {c.page_number}
+                </Text>
+              ))}
 
               {verification.verified && (
                 <Pressable
+                  accessibilityRole="button"
                   style={styles.secondaryBtn}
                   onPress={() => void handleExportAnki()}
                 >
-                  <Text style={styles.secondaryBtnText}>
-                    Export to AnkiDroid
-                  </Text>
+                  <Text style={styles.secondaryBtnText}>Save as flashcard</Text>
                 </Pressable>
               )}
             </View>
           )}
 
-          {hits.length > 0 && (
+          {hits.length > 1 && (
             <View style={styles.hitsBox}>
-              <Text style={styles.caption}>
-                Top SQLite FTS5 matches ({hits.length}):
-              </Text>
-              {hits.slice(0, 3).map((h, i) => (
+              <Text style={styles.caption}>Other places your notes mention this:</Text>
+              {hits.slice(1, 4).map((h) => (
                 <Text key={h.chunk_id} style={styles.hitLine}>
-                  [c{i + 1}] {h.file_name} (p.{h.page_number}, ¶{h.paragraph_index})
+                  • {h.file_name}, page {h.page_number}
                 </Text>
               ))}
             </View>
           )}
         </View>
 
-        {statusMsg && <Text style={styles.statusMsg}>{statusMsg}</Text>}
+        <View style={styles.card}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ expanded: showCloud }}
+            onPress={() => setShowCloud((v) => !v)}
+          >
+            <Text style={styles.sectionLabel}>
+              {showCloud ? "▾" : "▸"} Optional: written answers with a free AI key
+            </Text>
+          </Pressable>
+          {showCloud && (
+            <>
+              <Text style={styles.caption}>
+                Without a key, StudAura quotes the best matching passage. With a free key from
+                one of these services, it writes a short answer instead. Only the 3 most
+                relevant passages are sent, the key stays on this phone, and every sentence is
+                still checked against your notes.
+              </Text>
+              <View style={styles.row}>
+                {(["gemini", "groq", "openrouter"] as FreeCloudBackend[]).map((b) => (
+                  <Pressable
+                    key={b}
+                    onPress={() => setCloudBackend(b)}
+                    style={[styles.chip, cloudBackend === b && styles.chipActive]}
+                  >
+                    <Text style={[styles.chipText, cloudBackend === b && styles.chipTextActive]}>
+                      {b === "gemini" ? "Gemini" : b === "groq" ? "Groq" : "OpenRouter"}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
+              <TextInput
+                value={apiKey}
+                onChangeText={setApiKey}
+                secureTextEntry
+                accessibilityLabel="Free AI key"
+                placeholder="Paste your free key here"
+                style={styles.input}
+              />
+            </>
+          )}
+        </View>
+
+        {statusMsg && (
+          <Text accessibilityLiveRegion="polite" style={styles.statusMsg}>
+            {statusMsg}
+          </Text>
+        )}
       </ScrollView>
     </SafeAreaView>
   );
@@ -286,7 +393,9 @@ const styles = StyleSheet.create({
   header: { gap: 4, paddingBottom: 8, borderBottomWidth: 1, borderColor: "#E5E0D5" },
   title: { fontSize: 26, fontWeight: "700", color: "#18181B" },
   subtitle: { fontSize: 13, fontWeight: "600", color: "#14532D" },
-  caption: { fontSize: 12, color: "#6E685F" },
+  caption: { fontSize: 13, color: "#6E685F", lineHeight: 18 },
+  lead: { fontSize: 15, color: "#3F3A34", lineHeight: 21 },
+  wrapRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   card: {
     backgroundColor: "#FFFFFF",
     borderRadius: 10,
@@ -295,7 +404,7 @@ const styles = StyleSheet.create({
     padding: 14,
     gap: 10,
   },
-  sectionLabel: { fontSize: 12, fontWeight: "700", color: "#57534E", textTransform: "uppercase" },
+  sectionLabel: { fontSize: 14, fontWeight: "700", color: "#27272A" },
   row: { flexDirection: "row", gap: 8 },
   chip: {
     borderWidth: 1,
@@ -305,7 +414,7 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
   },
   chipActive: { backgroundColor: "#18181B", borderColor: "#18181B" },
-  chipText: { fontSize: 12, color: "#18181B" },
+  chipText: { fontSize: 13, color: "#18181B" },
   chipTextActive: { color: "#FFFFFF" },
   input: {
     borderWidth: 1,

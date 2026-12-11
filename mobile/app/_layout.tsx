@@ -5,10 +5,14 @@ import { Platform } from "react-native";
 function useRegisterServiceWorker() {
   useEffect(() => {
     if (Platform.OS !== "web") return;
-    if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return;
-    navigator.serviceWorker.register("/sw.js").catch(() => {
-      // Offline shell caching is a progressive enhancement; ignore failures.
-    });
+    try {
+      if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return;
+      navigator.serviceWorker.register("/sw.js").catch(() => {
+        // Offline shell caching is a progressive enhancement; ignore failures.
+      });
+    } catch {
+      // Sandboxed frames (embedded previews) throw on serviceWorker access.
+    }
   }, []);
 }
 
@@ -23,7 +27,8 @@ export default function RootLayout() {
         contentStyle: { backgroundColor: "#FAF8F5" },
       }}
     >
-      <Stack.Screen name="index" options={{ title: "StudAura Mobile" }} />
+      <Stack.Screen name="index" options={{ title: "StudAura", headerShown: false }} />
+      <Stack.Screen name="+not-found" options={{ title: "StudAura", headerShown: false }} />
     </Stack>
   );
 }

@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { readErrorDetail } from "@/lib/http";
+import { friendlyReason, LANGUAGE_OPTIONS } from "@/lib/plain";
 import { parseSseBuffer } from "@/lib/sse";
 import type { ChatMessage, CitationDetail } from "@/lib/types";
 
@@ -76,7 +77,7 @@ function renderMessageWithCitations(
           key={`${part}-${idx}`}
           type="button"
           onClick={() => onSelectCitation(citation)}
-          title={`${citation.file_name} — Page ${citation.page_number}, Para ${citation.paragraph_index}`}
+          title={`Show where this came from: ${citation.file_name}, page ${citation.page_number}`}
           aria-label={`Citation ${match[1]}: ${citation.file_name}, page ${citation.page_number}, paragraph ${citation.paragraph_index}`}
           className="font-mono-code mx-0.5 inline-flex items-center rounded border border-[#14532D]/30 bg-[#14532D]/10 px-1.5 py-0.5 text-[11px] font-semibold text-[#14532D] transition hover:bg-[#14532D] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#14532D] focus-visible:ring-offset-1"
         >
@@ -99,7 +100,27 @@ export function ChatPane({
   const [targetLanguage, setTargetLanguage] = useState<string>("");
   const [exportingId, setExportingId] = useState<string | null>(null);
   const [exportError, setExportError] = useState<string | null>(null);
+  const [suggestions, setSuggestions] = useState<string[]>([]);
   const scrollEndRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    setSuggestions([]);
+    if (!selectedSourceId) return;
+    let active = true;
+    fetch(`/api/sources/${encodeURIComponent(selectedSourceId)}/suggestions`, {
+      cache: "no-store",
+    })
+      .then((res) => (res.ok ? (res.json() as Promise<string[]>) : []))
+      .then((list) => {
+        if (active) setSuggestions(list);
+      })
+      .catch(() => {
+        // Suggestions are a nice-to-have; the question box still works without them.
+      });
+    return () => {
+      active = false;
+    };
+  }, [selectedSourceId]);
 
   const verifiedCards = messages
     .map(toAnkiCard)
@@ -126,22 +147,26 @@ export function ChatPane({
         body: JSON.stringify({ deck_name: "StudAura Study Deck", cards }),
       });
       if (!res.ok) {
-        setExportError(await readErrorDetail(res, "Anki export failed."));
+        setExportError(await readErrorDetail(res, "Couldn't save the flashcards."));
         return;
       }
       downloadBlob(await res.blob(), "studaura-deck.apkg");
     } catch {
       setExportError(
-        "Anki export failed: the StudAura backend is unreachable.",
+        "Couldn't save the flashcards: StudAura's engine isn't running.",
       );
     } finally {
       setExportingId(null);
     }
   }
 
-  async function handleSubmit(e: FormEvent) {
+  function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    const trimmed = query.trim();
+    void askQuestion(query);
+  }
+
+  async function askQuestion(raw: string) {
+    const trimmed = raw.trim();
     if (!trimmed || isStreaming) return;
 
     const stamp = Date.now();
@@ -243,7 +268,7 @@ export function ChatPane({
     } catch {
       updateAssistant(assistantId, {
         content:
-          "Couldn't reach the StudAura backend. Check that it is running, then try again.",
+          "StudAura's engine isn't running. Open the home page for help, then try again.",
         verification_status: "error",
         citations: {},
       });
@@ -258,7 +283,7 @@ export function ChatPane({
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E0D5] bg-[#FAF8F5] px-4 py-2.5">
         <div className="flex items-center gap-2">
           <h2 className="text-xs font-semibold uppercase tracking-wider text-[#57534E]">
-            Citation-Verified Q&amp;A
+            Ask your notes
           </h2>
         </div>
 
@@ -267,25 +292,26 @@ export function ChatPane({
             type="button"
             disabled={verifiedCards.length === 0 || exportingId !== null}
             onClick={() => void exportDeck("all", verifiedCards)}
-            title="Bundle every verified answer in this session into one Anki deck"
+            title="Download every checked answer as flashcards for the free Anki app (.apkg)"
             className="rounded border border-[#E5E0D5] bg-white px-2.5 py-1 text-xs font-medium text-[#18181B] transition hover:border-[#14532D] hover:text-[#14532D] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#14532D] disabled:opacity-40"
           >
             {exportingId === "all"
-              ? "Exporting…"
-              : `Export all verified (${verifiedCards.length})`}
+              ? "Saving…"
+              : `Save all as flashcards (${verifiedCards.length})`}
           </button>
           <label className="flex items-center gap-2 text-xs text-[#57534E]">
-            <span>Bridge:</span>
+            <span>Explain in</span>
             <select
-              aria-label="Concept bridge language"
+              aria-label="Language for explanations"
               value={targetLanguage}
               onChange={(e) => setTargetLanguage(e.target.value)}
               className="rounded border border-[#E5E0D5] bg-white px-2 py-1 text-xs text-[#18181B]"
             >
-              <option value="">English</option>
-              <option value="hi">Hindi (hi)</option>
-              <option value="es">Spanish (es)</option>
-              <option value="fr">French (fr)</option>
+              {LANGUAGE_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
             </select>
           </label>
         </div>
@@ -304,13 +330,34 @@ export function ChatPane({
         {messages.length === 0 && (
           <div className="mx-auto max-w-md py-12 text-center">
             <p className="font-editorial text-xl text-[#18181B]">
-              Ask anything in your sources
+              Ask anything about your notes
             </p>
-            <p className="mt-2 text-xs leading-relaxed text-[#6E685F]">
-              Every claim is checked against retrieved page and paragraph spans.
-              If your uploaded materials do not support an answer, StudAura
-              refuses instead of guessing.
+            <p className="mt-2 text-sm leading-relaxed text-[#6E685F]">
+              Every sentence in an answer is checked against your notes and
+              gets a number you can click to see the page. If your notes
+              don&apos;t cover it, StudAura says so instead of guessing.
             </p>
+            {suggestions.length > 0 && (
+              <div className="mt-6">
+                <p className="text-xs font-medium uppercase tracking-wider text-[#78716C]">
+                  Try asking
+                </p>
+                <ul className="mt-2 flex flex-col gap-2">
+                  {suggestions.map((s) => (
+                    <li key={s}>
+                      <button
+                        type="button"
+                        disabled={isStreaming}
+                        onClick={() => void askQuestion(s)}
+                        className="w-full rounded-lg border border-[#E5E0D5] bg-[#FAF8F5] px-3 py-2 text-left text-sm text-[#18181B] transition hover:border-[#14532D] hover:text-[#14532D] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#14532D] disabled:opacity-50"
+                      >
+                        {s}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
         )}
 
@@ -341,12 +388,12 @@ export function ChatPane({
                   }`}
                 >
                   {msg.verification_status === "verified"
-                    ? "Verified in Sources"
+                    ? "✓ Checked against your notes"
                     : msg.verification_status === "refused"
-                      ? "Unverified / Not in Sources"
+                      ? friendlyReason(msg.reason).badge
                       : msg.verification_status === "error"
-                        ? "Request Failed"
-                        : "Verifying…"}
+                        ? "Something went wrong"
+                        : "Checking your notes…"}
                 </span>
 
                 {msg.verification_status === "verified" &&
@@ -361,7 +408,7 @@ export function ChatPane({
                       }}
                       className="rounded border border-[#E5E0D5] bg-[#FAF8F5] px-2.5 py-1 text-xs font-medium text-[#18181B] transition hover:border-[#14532D] hover:text-[#14532D] disabled:opacity-50"
                     >
-                      {exportingId === msg.id ? "Exporting…" : "Export to Anki"}
+                      {exportingId === msg.id ? "Saving…" : "Save as flashcard"}
                     </button>
                   )}
               </div>
@@ -380,9 +427,20 @@ export function ChatPane({
             {msg.role === "assistant" &&
               msg.verification_status === "refused" &&
               msg.reason && (
-                <p className="mt-2 text-[11px] leading-snug text-rose-900/70">
-                  Why: {msg.reason}
-                </p>
+                <div className="mt-2 text-xs leading-snug text-rose-900/80">
+                  <p>{friendlyReason(msg.reason).message}</p>
+                  {friendlyReason(msg.reason).tip && (
+                    <p className="mt-1">Tip: {friendlyReason(msg.reason).tip}</p>
+                  )}
+                  <details className="mt-1.5">
+                    <summary className="cursor-pointer text-[11px] text-rose-900/60">
+                      Technical details
+                    </summary>
+                    <p className="font-mono-code mt-1 text-[11px] text-rose-900/60">
+                      {msg.reason}
+                    </p>
+                  </details>
+                </div>
               )}
 
             {msg.role === "assistant" &&
@@ -400,8 +458,7 @@ export function ChatPane({
                         [{marker}]
                       </span>
                       <span className="truncate">
-                        {detail.file_name} (p.{detail.page_number}, ¶
-                        {detail.paragraph_index}): &ldquo;
+                        {detail.file_name}, page {detail.page_number}: &ldquo;
                         {detail.verbatim_quote}&rdquo;
                       </span>
                     </button>
@@ -422,7 +479,7 @@ export function ChatPane({
           aria-label="Question about your sources"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Ask a question grounded in your uploaded sources…"
+          placeholder="Ask a question about your notes…"
           className="flex-1 rounded-md border border-[#D6D0C4] bg-white px-3 py-2 text-sm text-[#18181B] placeholder-[#A8A29E] focus:border-[#14532D] focus:outline-none"
         />
         <button

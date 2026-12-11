@@ -12,6 +12,7 @@ from pydantic import BaseModel
 
 from app.core.config import Settings, get_settings
 from app.core.storage import delete_source_records, table_exists
+from app.core.suggestions import suggest_questions
 from app.retrieval.vector_store import VectorStore
 
 logger = logging.getLogger(__name__)
@@ -119,6 +120,29 @@ def get_source_chunks(request: Request, source_id: str) -> list[ChunkSummary]:
         )
         for row in rows
     ]
+
+
+@router.get("/{source_id}/suggestions", response_model=list[str])
+def get_source_suggestions(request: Request, source_id: str) -> list[str]:
+    """Suggest starter questions drawn from the words in one source."""
+    settings: Settings = getattr(request.app.state, "settings", get_settings())
+    if not table_exists(settings.sqlite_path, "chunks"):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Source '{source_id}' not found.",
+        )
+    with sqlite3.connect(settings.sqlite_path) as conn:
+        rows = conn.execute(
+            "SELECT text FROM chunks WHERE source_id = ? "
+            "ORDER BY page_number ASC, paragraph_index ASC",
+            (source_id,),
+        ).fetchall()
+    if not rows:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Source '{source_id}' not found.",
+        )
+    return suggest_questions([str(row[0]) for row in rows])
 
 
 @router.get("/{source_id}/file")
