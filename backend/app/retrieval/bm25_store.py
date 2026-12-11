@@ -1,19 +1,41 @@
 """SQLite FTS5 BM25 lexical retrieval store."""
 
 import json
-import re
 import sqlite3
+import unicodedata
 from pathlib import Path
 
 from app.ingestion.models import DocumentChunk
 from app.retrieval.models import RetrievedChunk
 
-_TOKEN_RE = re.compile(r"[A-Za-z0-9_]+")
+
+def _is_token_char(char: str) -> bool:
+    """Letters, combining marks (e.g. Devanagari matras), digits, and underscore."""
+    return char == "_" or unicodedata.category(char)[0] in {"L", "M", "N"}
+
+
+def tokenize_query(raw_query: str) -> list[str]:
+    """Split a query into Unicode-aware word tokens (works for Hindi, accented Latin, etc.)."""
+    tokens: list[str] = []
+    current: list[str] = []
+    for char in raw_query:
+        if _is_token_char(char):
+            current.append(char)
+        elif current:
+            tokens.append("".join(current))
+            current = []
+    if current:
+        tokens.append("".join(current))
+    return tokens
 
 
 def _to_fts5_query(raw_query: str) -> str:
-    """Convert an arbitrary user query into a safe FTS5 OR expression."""
-    tokens = _TOKEN_RE.findall(raw_query)
+    """Convert an arbitrary user query into a safe FTS5 OR expression.
+
+    Each token is wrapped in double quotes, so FTS5 operators typed by the user
+    (AND, NEAR, *, column filters) are always treated as literal text.
+    """
+    tokens = tokenize_query(raw_query)
     if not tokens:
         return ""
     return " OR ".join(f'"{tok}"' for tok in tokens)

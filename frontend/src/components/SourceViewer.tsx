@@ -1,7 +1,20 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist";
 import type { ActiveHighlight, ChunkSummary, SourceSummary } from "@/lib/types";
+
+const IMAGE_TYPES = new Set([
+  "png",
+  "jpg",
+  "jpeg",
+  "webp",
+  "bmp",
+  "tif",
+  "tiff",
+]);
+// Browsers can't display TIFF in <img>, so those stay in text view.
+const BROWSER_IMAGE_TYPES = new Set(["png", "jpg", "jpeg", "webp", "bmp"]);
 
 interface SourceViewerProps {
   source: SourceSummary | null;
@@ -19,12 +32,22 @@ export function SourceViewer({
   highlight,
 }: SourceViewerProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [pdfDoc, setPdfDoc] = useState<PDFDocumentProxy | null>(null);
   const [numPages, setNumPages] = useState<number>(1);
   const [scale, setScale] = useState<number>(1.15);
-  const [viewMode, setViewMode] = useState<"pdf" | "chunks">("pdf");
+  const [viewMode, setViewMode] = useState<"visual" | "chunks">("visual");
   const [pdfError, setPdfError] = useState<string | null>(null);
+  const [imageSize, setImageSize] = useState<{ w: number; h: number } | null>(
+    null,
+  );
+  const [imageError, setImageError] = useState(false);
 
+  const sourceId = source?.source_id ?? null;
   const isPdf = source?.file_type === "pdf";
+  const isImage = source ? IMAGE_TYPES.has(source.file_type) : false;
+  const canShowImage =
+    source !== null && BROWSER_IMAGE_TYPES.has(source.file_type) && !imageError;
+  const hasVisualView = isPdf || canShowImage;
   const pageChunks = chunks.filter((c) => c.page_number === currentPage);
   const maxChunkPage = chunks.reduce(
     (max, c) => (c.page_number > max ? c.page_number : max),
@@ -36,49 +59,94 @@ export function SourceViewer({
     (c) => c.ocr_confidence !== null && c.ocr_confidence < 0.75,
   );
 
+  // Load each PDF once per source (not on every page turn) and free it afterwards.
   useEffect(() => {
-    if (!source || !isPdf || viewMode !== "pdf") {
-      return;
-    }
+    setPdfDoc(null);
+    setPdfError(null);
+    setImageSize(null);
+    setImageError(false);
+    if (!sourceId || !isPdf) return;
 
     let cancelled = false;
+    let loaded: PDFDocumentProxy | null = null;
+    let destroyLoadingTask: (() => Promise<void>) | null = null;
 
-    async function renderPdfPage() {
-      if (!source || !canvasRef.current) return;
-      setPdfError(null);
-
+    async function loadPdf() {
       try {
         const pdfjs = await import("pdfjs-dist");
         pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
-
         const loadingTask = pdfjs.getDocument({
-          url: `/api/sources/${source.source_id}/file`,
+          url: `/api/sources/${encodeURIComponent(sourceId ?? "")}/file`,
         });
-        const pdfDoc = await loadingTask.promise;
-        if (cancelled) return;
+        destroyLoadingTask = () => loadingTask.destroy();
+        const doc = await loadingTask.promise;
+        if (cancelled) {
+          void doc.loadingTask.destroy();
+          return;
+        }
+        loaded = doc;
+        setPdfDoc(doc);
+        setNumPages(doc.numPages);
+      } catch (err) {
+        if (!cancelled) {
+          setPdfError(
+            err instanceof Error ? err.message : "Failed to load PDF",
+          );
+        }
+      }
+    }
 
-        setNumPages(pdfDoc.numPages);
+    void loadPdf();
+    return () => {
+      cancelled = true;
+      if (loaded) {
+        void loaded.loadingTask.destroy();
+      } else if (destroyLoadingTask) {
+        void destroyLoadingTask();
+      }
+    };
+  }, [sourceId, isPdf]);
+
+  // Render the current page; cancel an in-flight render before starting another so
+  // fast page flips or zooms never hit "same canvas during multiple render()" errors.
+  useEffect(() => {
+    if (!pdfDoc || viewMode !== "visual") return;
+
+    let cancelled = false;
+    let renderTask: RenderTask | null = null;
+
+    async function renderPage() {
+      if (!pdfDoc) return;
+      try {
         const safePage = Math.max(1, Math.min(currentPage, pdfDoc.numPages));
         const page = await pdfDoc.getPage(safePage);
-        if (cancelled) return;
-
-        const viewport = page.getViewport({ scale });
         const canvas = canvasRef.current;
-        if (!canvas) return;
-
+        if (cancelled || !canvas) return;
         const context = canvas.getContext("2d");
         if (!context) return;
 
-        canvas.width = viewport.width;
-        canvas.height = viewport.height;
+        const viewport = page.getViewport({ scale });
+        // Render at device resolution so text stays sharp on HiDPI/retina screens.
+        const outputScale = window.devicePixelRatio || 1;
+        canvas.width = Math.floor(viewport.width * outputScale);
+        canvas.height = Math.floor(viewport.height * outputScale);
+        canvas.style.width = `${Math.floor(viewport.width)}px`;
+        canvas.style.height = `${Math.floor(viewport.height)}px`;
 
-        await page.render({
+        renderTask = page.render({
           canvasContext: context,
-          viewport,
           canvas,
-        }).promise;
+          viewport,
+          transform:
+            outputScale !== 1
+              ? [outputScale, 0, 0, outputScale, 0, 0]
+              : undefined,
+        });
+        await renderTask.promise;
       } catch (err) {
-        if (!cancelled) {
+        const cancelledRender =
+          err instanceof Error && err.name === "RenderingCancelledException";
+        if (!cancelled && !cancelledRender) {
           setPdfError(
             err instanceof Error ? err.message : "Failed to render PDF page",
           );
@@ -86,11 +154,12 @@ export function SourceViewer({
       }
     }
 
-    void renderPdfPage();
+    void renderPage();
     return () => {
       cancelled = true;
+      renderTask?.cancel();
     };
-  }, [source, isPdf, viewMode, currentPage, scale]);
+  }, [pdfDoc, viewMode, currentPage, scale]);
 
   if (!source) {
     return (
@@ -107,12 +176,19 @@ export function SourceViewer({
   }
 
   const showBboxOverlay =
-    isPdf &&
-    viewMode === "pdf" &&
+    hasVisualView &&
+    viewMode === "visual" &&
     highlight &&
     highlight.source_id === source.source_id &&
     highlight.page_number === currentPage &&
     highlight.bbox !== null;
+
+  // Image bboxes are in source pixels; scale them to the on-screen size.
+  const imageZoom =
+    imageSize && imageSize.w > 0
+      ? Math.min(1, 640 / imageSize.w) * (scale / 1.15)
+      : scale / 1.15;
+  const overlayScale = isPdf ? scale : imageZoom;
 
   return (
     <div className="flex h-full flex-col overflow-hidden rounded-lg border border-[#E5E0D5] bg-white">
@@ -129,21 +205,23 @@ export function SourceViewer({
         </div>
 
         <div className="flex items-center gap-2">
-          {isPdf && (
+          {hasVisualView && (
             <div className="flex rounded-md border border-[#E5E0D5] bg-white p-0.5 text-[11px]">
               <button
                 type="button"
-                onClick={() => setViewMode("pdf")}
+                aria-pressed={viewMode === "visual"}
+                onClick={() => setViewMode("visual")}
                 className={`rounded px-2 py-0.5 font-medium transition ${
-                  viewMode === "pdf"
+                  viewMode === "visual"
                     ? "bg-[#18181B] text-white"
                     : "text-[#6E685F] hover:text-[#18181B]"
                 }`}
               >
-                PDF
+                {isPdf ? "PDF" : "Image"}
               </button>
               <button
                 type="button"
+                aria-pressed={viewMode === "chunks"}
                 onClick={() => setViewMode("chunks")}
                 className={`rounded px-2 py-0.5 font-medium transition ${
                   viewMode === "chunks"
@@ -185,7 +263,7 @@ export function SourceViewer({
       </div>
 
       <div className="flex-1 overflow-auto bg-[#F2EFE9] p-5">
-        {isPdf && viewMode === "pdf" && !pdfError ? (
+        {hasVisualView && viewMode === "visual" && !(isPdf && pdfError) ? (
           <div className="flex flex-col items-center gap-3">
             <div className="flex items-center gap-2 rounded-md border border-[#E5E0D5] bg-white px-2 py-0.5 font-mono-code text-[11px] text-[#57534E]">
               <button
@@ -208,16 +286,40 @@ export function SourceViewer({
             </div>
 
             <div className="relative inline-block overflow-hidden rounded border border-[#D6D0C4] bg-white shadow-sm">
-              <canvas ref={canvasRef} />
+              {isPdf ? (
+                <canvas ref={canvasRef} />
+              ) : (
+                // eslint-disable-next-line @next/next/no-img-element -- local, auth-free file
+                <img
+                  src={`/api/sources/${encodeURIComponent(source.source_id)}/file`}
+                  alt={`Uploaded scan ${source.file_name}`}
+                  onLoad={(e) =>
+                    setImageSize({
+                      w: e.currentTarget.naturalWidth,
+                      h: e.currentTarget.naturalHeight,
+                    })
+                  }
+                  onError={() => setImageError(true)}
+                  style={
+                    imageSize
+                      ? {
+                          width: `${imageSize.w * imageZoom}px`,
+                          height: `${imageSize.h * imageZoom}px`,
+                        }
+                      : { maxWidth: "640px" }
+                  }
+                  className="block"
+                />
+              )}
               {showBboxOverlay && highlight.bbox && (
                 <div
                   aria-label="Cited span highlight"
                   className="pointer-events-none absolute rounded-sm border-2 border-amber-600 bg-amber-300/35"
                   style={{
-                    left: `${highlight.bbox[0] * scale}px`,
-                    top: `${highlight.bbox[1] * scale}px`,
-                    width: `${Math.max(16, (highlight.bbox[2] - highlight.bbox[0]) * scale)}px`,
-                    height: `${Math.max(16, (highlight.bbox[3] - highlight.bbox[1]) * scale)}px`,
+                    left: `${highlight.bbox[0] * overlayScale}px`,
+                    top: `${highlight.bbox[1] * overlayScale}px`,
+                    width: `${Math.max(16, (highlight.bbox[2] - highlight.bbox[0]) * overlayScale)}px`,
+                    height: `${Math.max(16, (highlight.bbox[3] - highlight.bbox[1]) * overlayScale)}px`,
                   }}
                 />
               )}
@@ -225,9 +327,15 @@ export function SourceViewer({
           </div>
         ) : (
           <div className="mx-auto max-w-2xl space-y-2.5">
-            {pdfError && (
+            {isPdf && pdfError && (
               <p className="rounded border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900">
                 PDF canvas unavailable ({pdfError}); showing extracted spans.
+              </p>
+            )}
+            {isImage && !canShowImage && viewMode === "visual" && (
+              <p className="rounded border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                This image can&apos;t be displayed in the browser; showing
+                extracted spans.
               </p>
             )}
             {pageChunks.length === 0 ? (

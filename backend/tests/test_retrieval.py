@@ -146,3 +146,41 @@ def test_hybrid_retriever_falls_back_to_bm25_if_vector_fails(tmp_path: Path) -> 
         assert hits[0].chunk_id == "c-bayes"
     finally:
         client.close()
+
+
+def test_fts5_query_keeps_non_ascii_tokens() -> None:
+    """Queries in Hindi, Spanish accents, etc. must not be silently dropped."""
+    from app.retrieval.bm25_store import _to_fts5_query
+
+    assert _to_fts5_query("प्रकाश संश्लेषण") == '"प्रकाश" OR "संश्लेषण"'
+    assert _to_fts5_query("¿Qué es la fotosíntesis?") == '"Qué" OR "es" OR "la" OR "fotosíntesis"'
+
+
+def test_vector_store_embeds_large_documents_in_batches(tmp_path: Path) -> None:
+    """A 300-page textbook must not be sent to Ollama as one giant (timeout-prone) request."""
+    calls: list[int] = []
+
+    def counting_embed(texts: list[str]) -> list[list[float]]:
+        calls.append(len(texts))
+        return [[1.0, 0.0] for _ in texts]
+
+    chunks = [
+        DocumentChunk(
+            chunk_id=f"c-{i}",
+            source_id="src",
+            file_name="book.pdf",
+            file_type="pdf",
+            page_number=i + 1,
+            paragraph_index=0,
+            text=f"paragraph {i}",
+        )
+        for i in range(70)
+    ]
+    client = QdrantClient(path=str(tmp_path / "q"))
+    try:
+        store = VectorStore(client, embed_fn=counting_embed, embed_batch_size=32)
+        assert store.index_chunks(chunks) == 70
+    finally:
+        client.close()
+
+    assert calls == [32, 32, 6]

@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useEffect, useState, type ChangeEvent } from "react";
 import { ChatPane } from "@/components/ChatPane";
+import { MetricsDrawer } from "@/components/MetricsDrawer";
 import { SourceViewer } from "@/components/SourceViewer";
+import { readErrorDetail } from "@/lib/http";
 import type {
   ActiveHighlight,
   ChunkSummary,
@@ -19,16 +21,25 @@ export default function WorkspacePage() {
   const [highlight, setHighlight] = useState<ActiveHighlight | null>(null);
   const [uploading, setUploading] = useState(false);
   const [uploadStatus, setUploadStatus] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [metricsVersion, setMetricsVersion] = useState(0);
 
-  async function refreshSources(selectId?: string) {
-    const res = await fetch("/api/sources", { cache: "no-store" });
-    if (!res.ok) return;
-    const list = (await res.json()) as SourceSummary[];
-    setSources(list);
-    if (selectId) {
-      setSelectedSourceId(selectId);
-    } else if (!selectedSourceId && list.length > 0) {
-      setSelectedSourceId(list[0].source_id);
+  async function refreshSources(selectId?: string | null) {
+    try {
+      const res = await fetch("/api/sources", { cache: "no-store" });
+      if (!res.ok) {
+        setUploadStatus(await readErrorDetail(res, "Could not load sources."));
+        return;
+      }
+      const list = (await res.json()) as SourceSummary[];
+      setSources(list);
+      if (selectId !== undefined) {
+        setSelectedSourceId(selectId);
+      } else if (!selectedSourceId && list.length > 0) {
+        setSelectedSourceId(list[0].source_id);
+      }
+    } catch {
+      setUploadStatus("Couldn't reach the StudAura backend.");
     }
   }
 
@@ -44,13 +55,18 @@ export default function WorkspacePage() {
     }
     let active = true;
     async function loadChunks() {
-      const res = await fetch(`/api/sources/${selectedSourceId}/chunks`, {
-        cache: "no-store",
-      });
-      if (!res.ok || !active) return;
-      const data = (await res.json()) as ChunkSummary[];
-      if (active) {
-        setChunks(data);
+      // Clear right away so the previous document's spans never show under the new name.
+      setChunks([]);
+      try {
+        const res = await fetch(
+          `/api/sources/${encodeURIComponent(selectedSourceId ?? "")}/chunks`,
+          { cache: "no-store" },
+        );
+        if (!res.ok || !active) return;
+        const data = (await res.json()) as ChunkSummary[];
+        if (active) setChunks(data);
+      } catch {
+        // Backend unreachable: leave the viewer empty rather than stale.
       }
     }
     void loadChunks();
@@ -71,14 +87,17 @@ export default function WorkspacePage() {
         method: "POST",
         body: formData,
       });
+      if (!res.ok) {
+        setUploadStatus(await readErrorDetail(res, "Upload failed."));
+        return;
+      }
       const data = (await res.json()) as {
         source_id?: string;
         chunk_count?: number;
         warnings?: string[];
-        detail?: string;
       };
-      if (!res.ok || !data.source_id) {
-        setUploadStatus(data.detail ?? "Upload failed");
+      if (!data.source_id) {
+        setUploadStatus("Upload failed.");
         return;
       }
       setCurrentPage(1);
@@ -91,9 +110,41 @@ export default function WorkspacePage() {
       setUploadStatus(
         `Ingested ${file.name} — ${data.chunk_count ?? 0} chunks${warningText}`,
       );
+    } catch {
+      setUploadStatus("Upload failed: couldn't reach the StudAura backend.");
     } finally {
       setUploading(false);
       e.target.value = "";
+    }
+  }
+
+  async function handleDeleteSource() {
+    const target = sources.find((s) => s.source_id === selectedSourceId);
+    if (!target) return;
+    const confirmed = window.confirm(
+      `Delete "${target.file_name}" and all of its indexed spans? This cannot be undone.`,
+    );
+    if (!confirmed) return;
+
+    setDeleting(true);
+    try {
+      const res = await fetch(
+        `/api/sources/${encodeURIComponent(target.source_id)}`,
+        { method: "DELETE" },
+      );
+      if (!res.ok) {
+        setUploadStatus(await readErrorDetail(res, "Delete failed."));
+        return;
+      }
+      setHighlight(null);
+      setCurrentPage(1);
+      const next = sources.find((s) => s.source_id !== target.source_id);
+      await refreshSources(next ? next.source_id : null);
+      setUploadStatus(`Deleted ${target.file_name}.`);
+    } catch {
+      setUploadStatus("Delete failed: couldn't reach the StudAura backend.");
+    } finally {
+      setDeleting(false);
     }
   }
 
@@ -143,11 +194,27 @@ export default function WorkspacePage() {
               ))
             )}
           </select>
+          {activeSource && (
+            <button
+              type="button"
+              onClick={() => void handleDeleteSource()}
+              disabled={deleting || uploading}
+              aria-label={`Delete ${activeSource.file_name}`}
+              className="rounded border border-[#E5E0D5] bg-white px-2 py-1 text-xs text-[#9F1239] transition hover:border-[#9F1239] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#9F1239] disabled:opacity-40"
+            >
+              {deleting ? "Deleting…" : "Delete"}
+            </button>
+          )}
         </div>
 
         <div className="flex items-center gap-3">
+          <MetricsDrawer refreshKey={metricsVersion} />
           {uploadStatus && (
-            <span className="max-w-md truncate font-mono-code text-[11px] text-[#57534E]">
+            <span
+              role="status"
+              title={uploadStatus}
+              className="max-w-md truncate font-mono-code text-[11px] text-[#57534E]"
+            >
               {uploadStatus}
             </span>
           )}
@@ -155,7 +222,7 @@ export default function WorkspacePage() {
             {uploading ? "Ingesting…" : "Upload Source"}
             <input
               type="file"
-              accept=".pdf,.pptx,.png,.jpg,.jpeg,.webp"
+              accept=".pdf,.pptx,.png,.jpg,.jpeg,.webp,.bmp,.tif,.tiff,.md,.markdown,.ipynb,.srt,.vtt"
               onChange={(e) => void handleFileUpload(e)}
               disabled={uploading}
               className="hidden"
@@ -178,6 +245,7 @@ export default function WorkspacePage() {
           <ChatPane
             selectedSourceId={selectedSourceId}
             onSelectCitation={handleSelectCitation}
+            onQueryComplete={() => setMetricsVersion((v) => v + 1)}
           />
         </div>
       </main>

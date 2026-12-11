@@ -10,7 +10,8 @@ interface SqliteDbLike {
   getAllAsync<T>(sql: string, params?: unknown[]): Promise<T[]>;
 }
 
-const TOKEN_RE = /[A-Za-z0-9_]+/g;
+// Letters, combining marks (e.g. Devanagari matras), digits and underscore, in any script.
+const TOKEN_RE = /[\p{L}\p{M}\p{N}_]+/gu;
 
 export function toFts5Query(rawQuery: string): string {
   const tokens = rawQuery.match(TOKEN_RE) ?? [];

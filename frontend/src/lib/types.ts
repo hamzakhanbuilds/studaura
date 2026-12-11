@@ -34,7 +34,8 @@ export interface ChatMessage {
   role: "user" | "assistant";
   question?: string;
   content: string;
-  verification_status?: "verified" | "refused" | "streaming";
+  /** "error" means the request failed (backend down, bad request), not a refusal. */
+  verification_status?: "verified" | "refused" | "streaming" | "error";
   citations?: Record<string, CitationDetail>;
   reason?: string | null;
 }
@@ -45,4 +46,20 @@ export interface ActiveHighlight {
   paragraph_index: number;
   bbox: [number, number, number, number] | null;
   verbatim_quote: string;
+}
+
+export interface LatencyStats {
+  p50_ms: number;
+  p95_ms: number;
+}
+
+export interface MetricsSummary {
+  total_queries: number;
+  verified_count: number;
+  refused_count: number;
+  refusal_rate: number;
+  avg_top_rrf_score: number;
+  retrieval_latency: LatencyStats;
+  generation_latency: LatencyStats;
+  verification_latency: LatencyStats;
 }

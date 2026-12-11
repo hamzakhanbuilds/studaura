@@ -6,6 +6,7 @@ from typing import Annotated
 from uuid import uuid4
 
 from fastapi import APIRouter, File, HTTPException, Request, UploadFile, status
+from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel
 
 from app.core.config import Settings, get_settings
@@ -43,10 +44,10 @@ async def ingest_document(
     file: Annotated[UploadFile, File()],
 ) -> IngestResponse:
     """Upload a document, extract provenance-preserving chunks, and persist to SQLite."""
-    settings: Settings = getattr(request.app.state, "settings", get_settings())
-    registry: PluginRegistry = getattr(
-        request.app.state, "plugin_registry", PluginRegistry.discover()
-    )
+    settings: Settings = getattr(request.app.state, "settings", None) or get_settings()
+    registry: PluginRegistry | None = getattr(request.app.state, "plugin_registry", None)
+    if registry is None:
+        registry = PluginRegistry.discover()
 
     if not file.filename:
         raise HTTPException(
@@ -83,32 +84,48 @@ async def ingest_document(
     uploads_dir.mkdir(parents=True, exist_ok=True)
     saved_path = uploads_dir / f"{source_id}{extension}"
     saved_path.write_bytes(payload)
-    chunks = plugin.extract(saved_path, source_id=source_id, file_name=file_name)
+    try:
+        # Parsing and OCR are CPU-bound; run them off the event loop so other
+        # requests (health checks, queries) stay responsive during big uploads.
+        chunks = await run_in_threadpool(
+            plugin.extract, saved_path, source_id=source_id, file_name=file_name
+        )
+    except Exception as exc:
+        saved_path.unlink(missing_ok=True)
+        logger.warning("Extraction failed for file=%s: %s", file_name, exc)
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail=(
+                f"Could not read '{file_name}'. The file may be corrupted or password-protected."
+            ),
+        ) from exc
 
     file_type = chunks[0].file_type if chunks else (extension.lstrip(".") or "unknown")
-    save_source_and_chunks(
-        settings.sqlite_path,
-        source_id=source_id,
-        file_name=file_name,
-        file_type=file_type,
-        file_size_bytes=len(payload),
-        chunks=chunks,
-    )
+    try:
+        save_source_and_chunks(
+            settings.sqlite_path,
+            source_id=source_id,
+            file_name=file_name,
+            file_type=file_type,
+            file_size_bytes=len(payload),
+            chunks=chunks,
+        )
+    except Exception:
+        saved_path.unlink(missing_ok=True)
+        raise
 
     warnings: list[str] = []
     qdrant_client = getattr(request.app.state, "qdrant_client", None)
-    if chunks and qdrant_client is not None:
-        vector_store = getattr(
-            request.app.state,
-            "vector_store",
-            VectorStore(
-                qdrant_client,
-                ollama_base_url=settings.OLLAMA_BASE_URL,
-                embedding_model=settings.EMBEDDING_MODEL,
-            ),
+    vector_store: VectorStore | None = getattr(request.app.state, "vector_store", None)
+    if vector_store is None and qdrant_client is not None:
+        vector_store = VectorStore(
+            qdrant_client,
+            ollama_base_url=settings.OLLAMA_BASE_URL,
+            embedding_model=settings.EMBEDDING_MODEL,
         )
+    if chunks and vector_store is not None:
         try:
-            vector_store.index_chunks(chunks)
+            await run_in_threadpool(vector_store.index_chunks, chunks)
         except Exception as exc:
             logger.warning("Vector indexing skipped (Ollama unavailable): %s", exc)
             warnings.append(

@@ -69,17 +69,13 @@ def query_documents(request: Request, body: QueryRequest) -> StreamingResponse:
     qdrant_client = getattr(request.app.state, "qdrant_client", None)
 
     bm25_store = BM25Store(settings.sqlite_path)
-    vector_store = getattr(
-        request.app.state,
-        "vector_store",
-        VectorStore(
+    vector_store: VectorStore | None = getattr(request.app.state, "vector_store", None)
+    if vector_store is None and qdrant_client is not None:
+        vector_store = VectorStore(
             qdrant_client,
             ollama_base_url=settings.OLLAMA_BASE_URL,
             embedding_model=settings.EMBEDDING_MODEL,
         )
-        if qdrant_client is not None
-        else None,
-    )
     retriever = HybridRetriever(bm25_store, vector_store)
     verifier = CitationVerifier(
         min_rrf_score=settings.MIN_RRF_SCORE,
@@ -139,7 +135,10 @@ def query_documents(request: Request, body: QueryRequest) -> StreamingResponse:
             verification_status="refused",
             answer=REFUSAL_MESSAGE,
             citations={},
-            reason=f"LLM generation error: {exc}",
+            reason=(
+                f"The local model '{settings.CHAT_MODEL}' could not generate an answer. "
+                f"Check that Ollama is running and the model is pulled. ({exc})"
+            ),
         )
         log_query_telemetry(
             settings.sqlite_path,

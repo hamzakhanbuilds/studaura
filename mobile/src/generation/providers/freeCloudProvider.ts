@@ -39,7 +39,9 @@ export class FreeCloudProvider implements SynthesisProvider {
     this.apiKey = config.apiKey.trim();
     this.model = config.model ?? DEFAULT_MODELS[config.backend];
     this.name = `free-cloud:${config.backend}`;
-    this.fetchFn = config.fetchFn ?? fetch;
+    // Wrap the global fetch: calling it as `this.fetchFn(...)` would bind `this` to
+    // the provider, which browsers reject with "Illegal invocation" (PWA/web build).
+    this.fetchFn = config.fetchFn ?? ((input, init) => fetch(input, init));
   }
 
   async synthesize(request: SynthesisRequest): Promise<string> {

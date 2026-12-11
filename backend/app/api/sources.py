@@ -1,6 +1,8 @@
 """Source library and original file serving API endpoints."""
 
 import json
+import logging
+import mimetypes
 import sqlite3
 from pathlib import Path
 
@@ -9,6 +11,10 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 from app.core.config import Settings, get_settings
+from app.core.storage import delete_source_records, table_exists
+from app.retrieval.vector_store import VectorStore
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/sources", tags=["sources"])
 
@@ -22,6 +28,13 @@ class SourceSummary(BaseModel):
     file_size_bytes: int
     chunk_count: int
     created_at: str
+
+
+class DeleteSourceResponse(BaseModel):
+    """Result of deleting an ingested document."""
+
+    source_id: str
+    deleted_chunks: int
 
 
 class ChunkSummary(BaseModel):
@@ -42,7 +55,7 @@ class ChunkSummary(BaseModel):
 def list_sources(request: Request) -> list[SourceSummary]:
     """List all ingested documents ordered by creation time descending."""
     settings: Settings = getattr(request.app.state, "settings", get_settings())
-    if not settings.sqlite_path.exists():
+    if not table_exists(settings.sqlite_path, "sources"):
         return []
     with sqlite3.connect(settings.sqlite_path) as conn:
         rows = conn.execute(
@@ -69,6 +82,11 @@ def list_sources(request: Request) -> list[SourceSummary]:
 def get_source_chunks(request: Request, source_id: str) -> list[ChunkSummary]:
     """Return all chunks for a given source_id ordered by page and paragraph."""
     settings: Settings = getattr(request.app.state, "settings", get_settings())
+    if not table_exists(settings.sqlite_path, "chunks"):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Source '{source_id}' not found or has no chunks.",
+        )
     with sqlite3.connect(settings.sqlite_path) as conn:
         rows = conn.execute(
             """
@@ -107,6 +125,11 @@ def get_source_chunks(request: Request, source_id: str) -> list[ChunkSummary]:
 def get_source_file(request: Request, source_id: str) -> FileResponse:
     """Serve the original uploaded document for client-side PDF/image rendering."""
     settings: Settings = getattr(request.app.state, "settings", get_settings())
+    if not table_exists(settings.sqlite_path, "sources"):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Source '{source_id}' not found.",
+        )
     with sqlite3.connect(settings.sqlite_path) as conn:
         row = conn.execute(
             "SELECT file_name FROM sources WHERE source_id = ?",
@@ -128,5 +151,48 @@ def get_source_file(request: Request, source_id: str) -> FileResponse:
             detail="Original uploaded file not found on disk.",
         )
 
-    media_type = "application/pdf" if ext == ".pdf" else "application/octet-stream"
-    return FileResponse(path=upload_path, media_type=media_type, filename=file_name)
+    media_type = mimetypes.guess_type(file_name)[0] or "application/octet-stream"
+    return FileResponse(
+        path=upload_path,
+        media_type=media_type,
+        filename=file_name,
+        content_disposition_type="inline",
+    )
+
+
+@router.delete("/{source_id}", response_model=DeleteSourceResponse)
+def delete_source(request: Request, source_id: str) -> DeleteSourceResponse:
+    """Delete a document: SQLite rows, FTS5 rows, Qdrant vectors, and the uploaded file."""
+    settings: Settings = getattr(request.app.state, "settings", get_settings())
+
+    file_name: str | None = None
+    if table_exists(settings.sqlite_path, "sources"):
+        with sqlite3.connect(settings.sqlite_path) as conn:
+            row = conn.execute(
+                "SELECT file_name FROM sources WHERE source_id = ?", (source_id,)
+            ).fetchone()
+        file_name = str(row[0]) if row else None
+
+    deleted_chunks = delete_source_records(settings.sqlite_path, source_id)
+    if deleted_chunks is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Source '{source_id}' not found.",
+        )
+
+    vector_store = getattr(request.app.state, "vector_store", None)
+    qdrant_client = getattr(request.app.state, "qdrant_client", None)
+    if vector_store is None and qdrant_client is not None:
+        vector_store = VectorStore(qdrant_client)
+    if vector_store is not None:
+        try:
+            vector_store.delete_source(source_id)
+        except Exception as exc:  # vectors are a cache; SQLite is the source of truth
+            logger.warning("Could not delete vectors for source_id=%s: %s", source_id, exc)
+
+    if file_name is not None:
+        upload_path = settings.DATA_DIR / "uploads" / f"{source_id}{Path(file_name).suffix.lower()}"
+        upload_path.unlink(missing_ok=True)
+
+    logger.info("Deleted source_id=%s chunks=%d", source_id, deleted_chunks)
+    return DeleteSourceResponse(source_id=source_id, deleted_chunks=deleted_chunks)

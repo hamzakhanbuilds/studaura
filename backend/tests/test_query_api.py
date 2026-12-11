@@ -115,3 +115,39 @@ def test_query_in_scope_and_out_of_scope_sse(tmp_path: Path, monkeypatch) -> Non
             assert refusal_final["citations"] == {}
     finally:
         get_settings.cache_clear()
+
+
+def test_query_explains_when_local_model_is_unavailable(tmp_path: Path, monkeypatch) -> None:
+    """If Ollama is down the refusal must say so, not imply the notes lack the answer."""
+    monkeypatch.setenv("DATA_DIR", str(tmp_path))
+    get_settings.cache_clear()
+
+    pdf_buf = io.BytesIO()
+    doc = fitz.open()
+    doc.new_page().insert_text((72, 72), "Photosynthesis occurs inside chloroplasts.")
+    doc.save(pdf_buf)
+    doc.close()
+
+    def broken_generator(_query: str, _chunks: object) -> str:
+        raise ConnectionError("connection refused")
+
+    try:
+        app = create_app()
+        with TestClient(app) as client:
+            app.state.vector_store = VectorStore(
+                app.state.qdrant_client, embed_fn=_deterministic_embed
+            )
+            app.state.generator_fn = broken_generator
+            client.post(
+                "/api/ingest",
+                files={"file": ("bio.pdf", pdf_buf.getvalue(), "application/pdf")},
+            )
+            resp = client.post("/api/query", json={"query": "Where does photosynthesis occur?"})
+
+        events = dict(_parse_sse(resp.text))
+        reason = str(events["citations"]["reason"])
+        assert events["citations"]["verification_status"] == "refused"
+        assert "Ollama is running" in reason
+        assert "connection refused" in reason
+    finally:
+        get_settings.cache_clear()
