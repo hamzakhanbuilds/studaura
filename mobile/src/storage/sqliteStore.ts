@@ -3,6 +3,7 @@ import type {
   RetrievedChunk,
   SourceRecord,
 } from "@/ingestion/models";
+import type { ReviewCard } from "@/review/deck";
 
 interface SqliteDbLike {
   execAsync(sql: string): Promise<void>;
@@ -82,6 +83,10 @@ export class MobileSqliteStore {
         file_name,
         text
       );
+      CREATE TABLE IF NOT EXISTS cards (
+        card_id TEXT PRIMARY KEY,
+        card_json TEXT NOT NULL
+      );
     `);
   }
 
@@ -138,6 +143,20 @@ export class MobileSqliteStore {
         [chunk.chunk_id, chunk.source_id, chunk.file_name, chunk.text],
       );
     }
+  }
+
+  async saveCard(card: ReviewCard): Promise<void> {
+    await this.requireDb().runAsync(
+      `INSERT OR REPLACE INTO cards (card_id, card_json) VALUES (?, ?)`,
+      [card.id, JSON.stringify(card)],
+    );
+  }
+
+  async listCards(): Promise<ReviewCard[]> {
+    const rows = await this.requireDb().getAllAsync<{ card_json: string }>(
+      `SELECT card_json FROM cards`,
+    );
+    return rows.map((r) => JSON.parse(r.card_json) as ReviewCard);
   }
 
   async listSources(): Promise<SourceRecord[]> {

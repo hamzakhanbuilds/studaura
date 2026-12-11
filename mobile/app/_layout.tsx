@@ -28,6 +28,7 @@ export default function RootLayout() {
       }}
     >
       <Stack.Screen name="index" options={{ title: "StudAura", headerShown: false }} />
+      <Stack.Screen name="review" options={{ title: "Review" }} />
       <Stack.Screen name="+not-found" options={{ title: "StudAura", headerShown: false }} />
     </Stack>
   );

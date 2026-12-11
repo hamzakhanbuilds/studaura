@@ -39,3 +39,8 @@ Make StudAura usable by **any student worldwide on any phone**—including 2–4
 - Pointing the camera at a textbook page extracts text offline and indexes it into `expo-sqlite` `FTS5` with page provenance.
 - Tier 2 synthesis sends only retrieved context chunks and runs the deterministic citation gate **on-device** before rendering `[cN]` pills.
 - Exporting a study set opens cleanly in AnkiDroid / OS Share Sheet.
+
+## Added after Phase 6: scanning and in-app review
+
+- Camera text recognition uses `expo-text-extractor` 0.2.2 (the release built for Expo 52) on both platforms. It needs a development or release build, not Expo Go, and reads Latin script only on Android.
+- Saved flashcards are reviewed in the app (`app/review.tsx`), scheduled by `src/review/schedule.ts`, a small rewrite of the FSRS-6 memory model from [ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs) (MIT, Copyright (c) Open Spaced Repetition). Anki export is still available from the review screen.

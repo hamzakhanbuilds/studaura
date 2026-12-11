@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { router, useFocusEffect } from "expo-router";
+import { useCallback, useEffect, useState } from "react";
 import {
   Pressable,
   SafeAreaView,
@@ -9,7 +10,6 @@ import {
   View,
 } from "react-native";
 import { detectDeviceTier, type DeviceProfile } from "@/core/deviceTier";
-import { exportAnkiCards } from "@/export/anki";
 import { buildOfflineDraft } from "@/generation/offlineDraft";
 import {
   FreeCloudProvider,
@@ -22,39 +22,14 @@ import {
   SAMPLE_QUESTIONS,
   SAMPLE_SOURCE_ID,
 } from "@/samples/photosynthesis";
-import { MemoryLibraryStore } from "@/storage/memoryStore";
-import { MobileSqliteStore } from "@/storage/sqliteStore";
+import { dueCards, saveFlashcard } from "@/review/deck";
+import { openLibrary } from "@/storage/library";
 import { describeDevice, explainRefusal } from "@/ui/plain";
 import {
   CitationVerifier,
   type VerificationResult,
 } from "@/verification/verifier";
 
-interface LibraryStore {
-  init(): Promise<void>;
-  indexSourceAndChunks: MobileSqliteStore["indexSourceAndChunks"];
-  listSources: MobileSqliteStore["listSources"];
-  searchBM25: MobileSqliteStore["searchBM25"];
-}
-
-let store: LibraryStore = new MobileSqliteStore();
-
-/** Open on-device SQLite, or fall back to an in-memory library (web preview). */
-async function openLibrary(): Promise<boolean> {
-  try {
-    await Promise.race([
-      store.init(),
-      new Promise((_, reject) =>
-        setTimeout(() => reject(new Error("SQLite timed out")), 4000),
-      ),
-    ]);
-    return true;
-  } catch {
-    store = new MemoryLibraryStore();
-    await store.init();
-    return false;
-  }
-}
 const verifier = new CitationVerifier({ minScore: 0.2, minOverlap: 0.2 });
 
 export default function MobileHomeScreen() {
@@ -70,6 +45,20 @@ export default function MobileHomeScreen() {
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [persistent, setPersistent] = useState(true);
   const [showCloud, setShowCloud] = useState(false);
+  const [cardCounts, setCardCounts] = useState({ total: 0, due: 0 });
+
+  const refreshCards = useCallback(async () => {
+    const { store } = await openLibrary();
+    const cards = await store.listCards();
+    setCardCounts({ total: cards.length, due: dueCards(cards).length });
+  }, []);
+
+  // Recount when coming back from a review session.
+  useFocusEffect(
+    useCallback(() => {
+      refreshCards().catch(() => {});
+    }, [refreshCards]),
+  );
 
   useEffect(() => {
     let active = true;
@@ -77,10 +66,10 @@ export default function MobileHomeScreen() {
       const detected = await detectDeviceTier({ isOnline: true });
       if (active) setProfile(detected);
       try {
-        const saved = await openLibrary();
-        const existing = await store.listSources();
+        const library = await openLibrary();
+        const existing = await library.store.listSources();
         if (active) {
-          setPersistent(saved);
+          setPersistent(library.persistent);
           setSources(existing);
         }
       } catch {
@@ -95,6 +84,7 @@ export default function MobileHomeScreen() {
 
   async function handleLoadSample() {
     const { source, chunks } = buildSampleNotes();
+    const { store } = await openLibrary();
     await store.indexSourceAndChunks(source, chunks);
     setSources(await store.listSources());
     setStatusMsg("Sample notes added. Tap a question below to try it.");
@@ -119,6 +109,7 @@ export default function MobileHomeScreen() {
         fileName,
         pageNumber: 1,
       });
+      const { store } = await openLibrary();
       await store.indexSourceAndChunks(
         {
           source_id: sourceId,
@@ -132,7 +123,7 @@ export default function MobileHomeScreen() {
       setSources(await store.listSources());
       setStatusMsg(
         chunks.length > 0
-          ? `Added ${chunks.length} lines from your photo.`
+          ? `Added ${chunks.length} passage${chunks.length === 1 ? "" : "s"} from your photo.`
           : "We couldn't read any text. Try a sharper, well-lit photo.",
       );
     } catch {
@@ -150,6 +141,7 @@ export default function MobileHomeScreen() {
 
     let retrieved: RetrievedChunk[];
     try {
+      const { store } = await openLibrary();
       retrieved = await store.searchBM25(trimmed, { topK: 5 });
     } catch (err) {
       setHits([]);
@@ -192,12 +184,14 @@ export default function MobileHomeScreen() {
     }
   }
 
-  async function handleExportAnki() {
+  async function handleSaveCard() {
     if (!verification || !verification.verified) return;
     const first = Object.values(verification.citations)[0];
     if (!first) return;
     try {
-      await exportAnkiCards([
+      const { store } = await openLibrary();
+      await saveFlashcard(
+        store,
         {
           question: query.trim() || "Verified Concept",
           answer: verification.answer,
@@ -205,10 +199,11 @@ export default function MobileHomeScreen() {
           pageNumber: first.page_number,
           paragraphIndex: first.paragraph_index,
         },
-      ]);
-      setStatusMsg("Saved as a flashcard for the Anki app.");
+      );
+      await refreshCards();
+      setStatusMsg("Saved to your flashcards.");
     } catch {
-      setStatusMsg("Saving flashcards needs the StudAura app on your phone.");
+      setStatusMsg("That flashcard couldn't be saved. Please try again.");
     }
   }
 
@@ -256,6 +251,23 @@ export default function MobileHomeScreen() {
             </Text>
           )}
         </View>
+
+        {cardCounts.total > 0 && (
+          <View style={styles.card}>
+            <Text style={styles.sectionLabel}>Flashcards ({cardCounts.total})</Text>
+            <Pressable
+              accessibilityRole="button"
+              style={styles.forestBtn}
+              onPress={() => router.push("/review")}
+            >
+              <Text style={styles.primaryBtnText}>
+                {cardCounts.due > 0
+                  ? `Review ${cardCounts.due} card${cardCounts.due === 1 ? "" : "s"}`
+                  : "Nothing due today"}
+              </Text>
+            </Pressable>
+          </View>
+        )}
 
         <View style={styles.card}>
           <Text style={styles.sectionLabel}>Ask your notes</Text>
@@ -314,7 +326,7 @@ export default function MobileHomeScreen() {
                 <Pressable
                   accessibilityRole="button"
                   style={styles.secondaryBtn}
-                  onPress={() => void handleExportAnki()}
+                  onPress={() => void handleSaveCard()}
                 >
                   <Text style={styles.secondaryBtnText}>Save as flashcard</Text>
                 </Pressable>
