@@ -43,7 +43,8 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/brand/mark.png",
         "backgroundColor": "#0B1630"
-      }
+      },
+      "package": "com.hamzakhanbuilds.studaura"
     },
     "icon": "./assets/brand/icon.png",
     "splash": {

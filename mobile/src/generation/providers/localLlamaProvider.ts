@@ -21,6 +21,7 @@ export interface LocalLlamaConfig {
     model: string;
     n_ctx?: number;
     n_threads?: number;
+    n_gpu_layers?: number;
   }) => Promise<LlamaContextLike>;
 }
 
@@ -58,6 +59,7 @@ export class LocalLlamaProvider implements SynthesisProvider {
         model: this.modelPath,
         n_ctx: 2048,
         n_threads: 4,
+        n_gpu_layers: 99,
       });
       return this.context;
     }
@@ -67,6 +69,7 @@ export class LocalLlamaProvider implements SynthesisProvider {
         model: string;
         n_ctx?: number;
         n_threads?: number;
+        n_gpu_layers?: number;
       }) => Promise<LlamaContextLike>;
     };
     // Optional native module (see ocr.ts): keeps Tier 1/2-only builds bundling.
@@ -84,6 +87,8 @@ export class LocalLlamaProvider implements SynthesisProvider {
       model: this.modelPath,
       n_ctx: 2048,
       n_threads: 4,
+      // Run the whole model on the iPhone's GPU (Metal); much faster than the CPU.
+      n_gpu_layers: 99,
     });
     return this.context;
   }
