@@ -13,15 +13,17 @@ Students in low-bandwidth or budget-constrained environments shouldn't have to c
 
 ## Measured Benchmarks (Phase 3 Eval Suite)
 
-Measured across the 24-case golden dataset (`backend/evals/dataset.jsonl` — direct factual, multi-chunk synthesis, and unanswerable adversarial queries) using `python -m evals.run_evals`:
+Measured across the 230-case golden dataset (`backend/evals/dataset.jsonl`) using `python -m evals.run_evals`. It covers Class 10 and Class 12 physics, chemistry and biology notes written in original wording to match NCERT/NEET topics, multi-chunk synthesis, 12 Tamil/Bengali/Marathi questions with English technical terms, and 70 unanswerable traps (30%), 28 of them in the same subjects as the notes:
 
 | Metric | Measured Score | CI Gate Threshold |
 | --- | --- | --- |
-| **Citation Precision** | **100.0%** | `>= 90.0%` |
-| **Refusal Accuracy** | **100.0%** | `>= 90.0%` |
-| **Retrieval Recall@5** | **91.7%** | `>= 85.0%` |
+| **Citation Precision** | **98.1%** | `>= 90.0%` |
+| **Refusal Accuracy** | **100.0%** (simulated, see note) | `>= 90.0%` |
+| **Retrieval Recall@5** | **96.1%** | `>= 85.0%` |
 | **Hybrid Retrieval Latency (p50 / p95)** | **2.39 ms / 4.88 ms** | Local SQLite FTS5 + Qdrant |
 | **Citation Verification Latency (p50 / p95)** | **0.12 ms / 0.16 ms** | Deterministic Gate |
+
+> **Note on the offline numbers.** CI runs without a language model, so answers are simulated from the retrieved text. For unanswerable cases the simulator returns the refusal token directly, so offline Refusal Accuracy is 100% by construction and only proves the refusal path works. Retrieval Recall@5 is the real offline signal. Refusal on real questions needs `python -m evals.run_evals --live` with Ollama.
 
 ## Quick Start (1 Command)
 
@@ -45,8 +47,8 @@ Open `http://localhost:3000`. The home page shows a plain-language setup checkli
 ## FDE Portfolio & Resume Highlights
 
 - **Messy Multimodal Ingestion & Provenance:** Engineered an auto-discovering `IngestionPlugin` registry (`PyMuPDF`, `python-pptx`, `RapidOCR`) normalizing PDFs, slide decks, and scanned images into `DocumentChunk` records with immutable page, paragraph, and bounding-box provenance plus low-confidence OCR triage warnings.
-- **Deterministic Zero-Hallucination Citation Gate:** Built a hybrid BM25 (`SQLite FTS5`) + dense vector (`Qdrant`) retriever with Reciprocal Rank Fusion and a deterministic sentence-level `CitationVerifier` achieving **100.0% Citation Precision** and **100.0% Refusal Accuracy** at **<5 ms p95** retrieval+verification overhead.
-- **CI-Gated RAG Evaluation & Observability:** Authored a 24-case golden eval suite (`python -m evals.run_evals`) and local SQLite telemetry (`GET /api/metrics`) enforced in GitHub Actions on every PR.
+- **Deterministic Zero-Hallucination Citation Gate:** Built a hybrid BM25 (`SQLite FTS5`) + dense vector (`Qdrant`) retriever with Reciprocal Rank Fusion and a deterministic sentence-level `CitationVerifier` achieving **98.1% Citation Precision** and **96.1% Recall@5** on a 230-case offline suite, at **<5 ms p95** retrieval+verification overhead.
+- **CI-Gated RAG Evaluation & Observability:** Authored a 230-case golden eval suite (`python -m evals.run_evals`) and local SQLite telemetry (`GET /api/metrics`) enforced in GitHub Actions on every PR.
 
 ## Build Roadmap & Contributing
 

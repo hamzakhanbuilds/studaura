@@ -88,5 +88,554 @@
     "page_number": 3,
     "paragraph_index": 0,
     "text": "Singular Value Decomposition (SVD) factors any m x n matrix A into U Sigma V^T, where Sigma contains non-negative singular values."
+  },
+  {
+    "chunk_id": "phy10-p1-0",
+    "source_id": "src-phy10",
+    "file_name": "physics_class10.pdf",
+    "file_type": "pdf",
+    "page_number": 1,
+    "paragraph_index": 0,
+    "text": "When light reflects from a plane mirror, the angle of incidence equals the angle of reflection, and the incident ray, reflected ray and normal all lie in one plane."
+  },
+  {
+    "chunk_id": "phy10-p2-0",
+    "source_id": "src-phy10",
+    "file_name": "physics_class10.pdf",
+    "file_type": "pdf",
+    "page_number": 2,
+    "paragraph_index": 0,
+    "text": "Snell's law of refraction says that the ratio sin i / sin r is constant for a given pair of media; this constant is the refractive index of the second medium relative to the first."
+  },
+  {
+    "chunk_id": "phy10-p3-0",
+    "source_id": "src-phy10",
+    "file_name": "physics_class10.pdf",
+    "file_type": "pdf",
+    "page_number": 3,
+    "paragraph_index": 0,
+    "text": "The lens formula 1/v - 1/u = 1/f links object distance u, image distance v and focal length f, using the Cartesian sign convention with distances measured from the optical centre."
+  },
+  {
+    "chunk_id": "phy10-p4-0",
+    "source_id": "src-phy10",
+    "file_name": "physics_class10.pdf",
+    "file_type": "pdf",
+    "page_number": 4,
+    "paragraph_index": 0,
+    "text": "The power of a lens is the reciprocal of its focal length in metres, P = 1/f, and is measured in dioptres; a converging lens has positive power and a diverging lens negative power."
+  },
+  {
+    "chunk_id": "phy10-p5-0",
+    "source_id": "src-phy10",
+    "file_name": "physics_class10.pdf",
+    "file_type": "pdf",
+    "page_number": 5,
+    "paragraph_index": 0,
+    "text": "Myopia, or near-sightedness, happens when the eyeball is too long or the eye lens too curved, so distant objects focus in front of the retina; a concave lens of suitable power corrects it."
+  },
+  {
+    "chunk_id": "phy10-p6-0",
+    "source_id": "src-phy10",
+    "file_name": "physics_class10.pdf",
+    "file_type": "pdf",
+    "page_number": 6,
+    "paragraph_index": 0,
+    "text": "A glass prism splits white light into a spectrum because each colour bends by a different amount; violet light deviates the most and red light deviates the least."
+  },
+  {
+    "chunk_id": "phy10-p7-0",
+    "source_id": "src-phy10",
+    "file_name": "physics_class10.pdf",
+    "file_type": "pdf",
+    "page_number": 7,
+    "paragraph_index": 0,
+    "text": "Ohm's law states that the current through a metallic conductor is directly proportional to the potential difference across it at constant temperature, written V = IR."
+  },
+  {
+    "chunk_id": "phy10-p8-0",
+    "source_id": "src-phy10",
+    "file_name": "physics_class10.pdf",
+    "file_type": "pdf",
+    "page_number": 8,
+    "paragraph_index": 0,
+    "text": "For resistors in series the total resistance is R = R1 + R2 + R3, while for resistors in parallel the reciprocal 1/R equals 1/R1 + 1/R2 + 1/R3."
+  },
+  {
+    "chunk_id": "phy10-p9-0",
+    "source_id": "src-phy10",
+    "file_name": "physics_class10.pdf",
+    "file_type": "pdf",
+    "page_number": 9,
+    "paragraph_index": 0,
+    "text": "Electric power is the rate of using electrical energy, P = VI = I^2 R; the commercial unit of energy is the kilowatt hour, equal to 3.6 x 10^6 joules."
+  },
+  {
+    "chunk_id": "phy10-p10-0",
+    "source_id": "src-phy10",
+    "file_name": "physics_class10.pdf",
+    "file_type": "pdf",
+    "page_number": 10,
+    "paragraph_index": 0,
+    "text": "Joule's law of heating says the heat produced in a resistor is H = I^2 R t, which is why electric heaters, irons and fuse wires get hot."
+  },
+  {
+    "chunk_id": "phy10-p11-0",
+    "source_id": "src-phy10",
+    "file_name": "physics_class10.pdf",
+    "file_type": "pdf",
+    "page_number": 11,
+    "paragraph_index": 0,
+    "text": "Fleming's left-hand rule gives the direction of force on a current-carrying conductor in a magnetic field: forefinger along the field, middle finger along the current, thumb along the force."
+  },
+  {
+    "chunk_id": "phy10-p12-0",
+    "source_id": "src-phy10",
+    "file_name": "physics_class10.pdf",
+    "file_type": "pdf",
+    "page_number": 12,
+    "paragraph_index": 0,
+    "text": "Electromagnetic induction is the production of an induced current in a coil when the magnetic field through it changes, for example by moving a magnet towards the coil."
+  },
+  {
+    "chunk_id": "chem10-p1-0",
+    "source_id": "src-chem10",
+    "file_name": "chemistry_class10.pdf",
+    "file_type": "pdf",
+    "page_number": 1,
+    "paragraph_index": 0,
+    "text": "In a combination reaction two or more reactants form a single product, such as calcium oxide reacting with water to form slaked lime, calcium hydroxide."
+  },
+  {
+    "chunk_id": "chem10-p2-0",
+    "source_id": "src-chem10",
+    "file_name": "chemistry_class10.pdf",
+    "file_type": "pdf",
+    "page_number": 2,
+    "paragraph_index": 0,
+    "text": "In a decomposition reaction a single reactant breaks into simpler products; heating calcium carbonate gives calcium oxide and carbon dioxide."
+  },
+  {
+    "chunk_id": "chem10-p3-0",
+    "source_id": "src-chem10",
+    "file_name": "chemistry_class10.pdf",
+    "file_type": "pdf",
+    "page_number": 3,
+    "paragraph_index": 0,
+    "text": "In a displacement reaction a more reactive metal displaces a less reactive metal from its salt solution, as when iron displaces copper from copper sulphate."
+  },
+  {
+    "chunk_id": "chem10-p4-0",
+    "source_id": "src-chem10",
+    "file_name": "chemistry_class10.pdf",
+    "file_type": "pdf",
+    "page_number": 4,
+    "paragraph_index": 0,
+    "text": "Oxidation is the gain of oxygen or loss of hydrogen, and reduction is the loss of oxygen or gain of hydrogen; a redox reaction has both happening together."
+  },
+  {
+    "chunk_id": "chem10-p5-0",
+    "source_id": "src-chem10",
+    "file_name": "chemistry_class10.pdf",
+    "file_type": "pdf",
+    "page_number": 5,
+    "paragraph_index": 0,
+    "text": "Corrosion is the slow damage of a metal by air, moisture or acids; the rusting of iron forms hydrated iron oxide, and painting or galvanising prevents it."
+  },
+  {
+    "chunk_id": "chem10-p6-0",
+    "source_id": "src-chem10",
+    "file_name": "chemistry_class10.pdf",
+    "file_type": "pdf",
+    "page_number": 6,
+    "paragraph_index": 0,
+    "text": "The pH scale runs from 0 to 14; a pH below 7 is acidic, 7 is neutral and above 7 is basic, and each unit change means a tenfold change in hydrogen ion concentration."
+  },
+  {
+    "chunk_id": "chem10-p7-0",
+    "source_id": "src-chem10",
+    "file_name": "chemistry_class10.pdf",
+    "file_type": "pdf",
+    "page_number": 7,
+    "paragraph_index": 0,
+    "text": "Neutralisation is the reaction of an acid with a base to form salt and water, for example hydrochloric acid with sodium hydroxide gives sodium chloride and water."
+  },
+  {
+    "chunk_id": "chem10-p8-0",
+    "source_id": "src-chem10",
+    "file_name": "chemistry_class10.pdf",
+    "file_type": "pdf",
+    "page_number": 8,
+    "paragraph_index": 0,
+    "text": "Plaster of Paris, calcium sulphate hemihydrate, is made by heating gypsum to about 373 K; mixed with water it sets back into hard gypsum and is used for casts."
+  },
+  {
+    "chunk_id": "chem10-p9-0",
+    "source_id": "src-chem10",
+    "file_name": "chemistry_class10.pdf",
+    "file_type": "pdf",
+    "page_number": 9,
+    "paragraph_index": 0,
+    "text": "The reactivity series lists metals from most to least reactive: potassium, sodium, calcium, magnesium, aluminium, zinc, iron, lead, hydrogen, copper, mercury, silver, gold."
+  },
+  {
+    "chunk_id": "chem10-p10-0",
+    "source_id": "src-chem10",
+    "file_name": "chemistry_class10.pdf",
+    "file_type": "pdf",
+    "page_number": 10,
+    "paragraph_index": 0,
+    "text": "Ionic compounds form by transfer of electrons between a metal and a non-metal; they have high melting points and conduct electricity when molten or dissolved in water."
+  },
+  {
+    "chunk_id": "chem10-p11-0",
+    "source_id": "src-chem10",
+    "file_name": "chemistry_class10.pdf",
+    "file_type": "pdf",
+    "page_number": 11,
+    "paragraph_index": 0,
+    "text": "Carbon forms covalent bonds by sharing electrons, and its catenation, the ability to bond with other carbon atoms into long chains and rings, gives a huge number of compounds."
+  },
+  {
+    "chunk_id": "chem10-p12-0",
+    "source_id": "src-chem10",
+    "file_name": "chemistry_class10.pdf",
+    "file_type": "pdf",
+    "page_number": 12,
+    "paragraph_index": 0,
+    "text": "Saponification is the alkaline hydrolysis of an ester or fat with sodium hydroxide, which produces soap and glycerol."
+  },
+  {
+    "chunk_id": "chem10-p13-0",
+    "source_id": "src-chem10",
+    "file_name": "chemistry_class10.pdf",
+    "file_type": "pdf",
+    "page_number": 13,
+    "paragraph_index": 0,
+    "text": "In the modern periodic table elements are arranged by increasing atomic number; atomic size decreases across a period and increases down a group."
+  },
+  {
+    "chunk_id": "bio10-p1-0",
+    "source_id": "src-bio10",
+    "file_name": "biology_class10.pdf",
+    "file_type": "pdf",
+    "page_number": 1,
+    "paragraph_index": 0,
+    "text": "Photosynthesis uses carbon dioxide, water, sunlight and chlorophyll to make glucose and release oxygen: 6CO2 + 6H2O gives C6H12O6 + 6O2."
+  },
+  {
+    "chunk_id": "bio10-p2-0",
+    "source_id": "src-bio10",
+    "file_name": "biology_class10.pdf",
+    "file_type": "pdf",
+    "page_number": 2,
+    "paragraph_index": 0,
+    "text": "In human digestion, salivary amylase starts breaking starch in the mouth, pepsin digests proteins in the stomach, and lipase from the pancreas digests fats in the small intestine."
+  },
+  {
+    "chunk_id": "bio10-p3-0",
+    "source_id": "src-bio10",
+    "file_name": "biology_class10.pdf",
+    "file_type": "pdf",
+    "page_number": 3,
+    "paragraph_index": 0,
+    "text": "Aerobic respiration breaks glucose fully into carbon dioxide and water with oxygen and releases much energy, while anaerobic respiration in yeast gives ethanol and carbon dioxide."
+  },
+  {
+    "chunk_id": "bio10-p4-0",
+    "source_id": "src-bio10",
+    "file_name": "biology_class10.pdf",
+    "file_type": "pdf",
+    "page_number": 4,
+    "paragraph_index": 0,
+    "text": "In plants, xylem carries water and minerals up from the roots, and phloem carries food made in the leaves to other parts; this movement of food is called translocation."
+  },
+  {
+    "chunk_id": "bio10-p5-0",
+    "source_id": "src-bio10",
+    "file_name": "biology_class10.pdf",
+    "file_type": "pdf",
+    "page_number": 5,
+    "paragraph_index": 0,
+    "text": "The nephron is the filtering unit of the kidney; blood is filtered in the glomerulus inside Bowman's capsule and useful substances are reabsorbed in the tubule."
+  },
+  {
+    "chunk_id": "bio10-p6-0",
+    "source_id": "src-bio10",
+    "file_name": "biology_class10.pdf",
+    "file_type": "pdf",
+    "page_number": 6,
+    "paragraph_index": 0,
+    "text": "A reflex arc is the path of a quick automatic response: a receptor sends a signal through a sensory neuron to the spinal cord, and a motor neuron carries the reply to a muscle."
+  },
+  {
+    "chunk_id": "bio10-p7-0",
+    "source_id": "src-bio10",
+    "file_name": "biology_class10.pdf",
+    "file_type": "pdf",
+    "page_number": 7,
+    "paragraph_index": 0,
+    "text": "Auxin is a plant hormone made at the shoot tip; it makes cells grow longer on the shaded side, so the shoot bends towards light, which is phototropism."
+  },
+  {
+    "chunk_id": "bio10-p8-0",
+    "source_id": "src-bio10",
+    "file_name": "biology_class10.pdf",
+    "file_type": "pdf",
+    "page_number": 8,
+    "paragraph_index": 0,
+    "text": "Insulin, made by the pancreas, lowers blood sugar; too little insulin causes diabetes, in which blood glucose stays high."
+  },
+  {
+    "chunk_id": "bio10-p9-0",
+    "source_id": "src-bio10",
+    "file_name": "biology_class10.pdf",
+    "file_type": "pdf",
+    "page_number": 9,
+    "paragraph_index": 0,
+    "text": "Binary fission is asexual reproduction in which a single cell such as Amoeba divides into two daughter cells."
+  },
+  {
+    "chunk_id": "bio10-p10-0",
+    "source_id": "src-bio10",
+    "file_name": "biology_class10.pdf",
+    "file_type": "pdf",
+    "page_number": 10,
+    "paragraph_index": 0,
+    "text": "Mendel crossed tall and dwarf pea plants; the F1 generation was all tall, and the F2 generation showed tall and dwarf plants in a 3:1 ratio, showing that tallness is dominant."
+  },
+  {
+    "chunk_id": "bio10-p11-0",
+    "source_id": "src-bio10",
+    "file_name": "biology_class10.pdf",
+    "file_type": "pdf",
+    "page_number": 11,
+    "paragraph_index": 0,
+    "text": "In humans, sex is determined by the father's sperm: an egg fertilised by a sperm with an X chromosome gives a girl, and one with a Y chromosome gives a boy."
+  },
+  {
+    "chunk_id": "bio10-p12-0",
+    "source_id": "src-bio10",
+    "file_name": "biology_class10.pdf",
+    "file_type": "pdf",
+    "page_number": 12,
+    "paragraph_index": 0,
+    "text": "In a food chain only about 10 percent of the energy at one trophic level passes to the next level; the rest is lost mostly as heat."
+  },
+  {
+    "chunk_id": "bio10-p13-0",
+    "source_id": "src-bio10",
+    "file_name": "biology_class10.pdf",
+    "file_type": "pdf",
+    "page_number": 13,
+    "paragraph_index": 0,
+    "text": "The ozone layer in the upper atmosphere absorbs harmful ultraviolet radiation from the Sun; chlorofluorocarbons, CFCs, used in refrigerants damage this layer."
+  },
+  {
+    "chunk_id": "phy12-p1-0",
+    "source_id": "src-phy12",
+    "file_name": "physics_class12.pdf",
+    "file_type": "pdf",
+    "page_number": 1,
+    "paragraph_index": 0,
+    "text": "Coulomb's law: the electrostatic force between two point charges is directly proportional to the product of the charges and inversely proportional to the square of the distance between them."
+  },
+  {
+    "chunk_id": "phy12-p2-0",
+    "source_id": "src-phy12",
+    "file_name": "physics_class12.pdf",
+    "file_type": "pdf",
+    "page_number": 2,
+    "paragraph_index": 0,
+    "text": "Gauss's law states that the total electric flux through a closed surface equals the enclosed charge divided by epsilon zero, the permittivity of free space."
+  },
+  {
+    "chunk_id": "phy12-p3-0",
+    "source_id": "src-phy12",
+    "file_name": "physics_class12.pdf",
+    "file_type": "pdf",
+    "page_number": 3,
+    "paragraph_index": 0,
+    "text": "The capacitance of a parallel plate capacitor is C = epsilon zero A / d; inserting a dielectric of constant K increases the capacitance K times."
+  },
+  {
+    "chunk_id": "phy12-p4-0",
+    "source_id": "src-phy12",
+    "file_name": "physics_class12.pdf",
+    "file_type": "pdf",
+    "page_number": 4,
+    "paragraph_index": 0,
+    "text": "Kirchhoff's junction rule says the currents entering a junction add up to the currents leaving it, and the loop rule says the sum of potential changes around a closed loop is zero."
+  },
+  {
+    "chunk_id": "phy12-p5-0",
+    "source_id": "src-phy12",
+    "file_name": "physics_class12.pdf",
+    "file_type": "pdf",
+    "page_number": 5,
+    "paragraph_index": 0,
+    "text": "Lenz's law says the direction of an induced current always opposes the change in magnetic flux that produced it, which follows from conservation of energy."
+  },
+  {
+    "chunk_id": "phy12-p6-0",
+    "source_id": "src-phy12",
+    "file_name": "physics_class12.pdf",
+    "file_type": "pdf",
+    "page_number": 6,
+    "paragraph_index": 0,
+    "text": "In the photoelectric effect, electrons are emitted only if the light frequency is above a threshold; the maximum kinetic energy is h nu minus the work function, and does not depend on intensity."
+  },
+  {
+    "chunk_id": "phy12-p7-0",
+    "source_id": "src-phy12",
+    "file_name": "physics_class12.pdf",
+    "file_type": "pdf",
+    "page_number": 7,
+    "paragraph_index": 0,
+    "text": "The de Broglie wavelength of a moving particle is lambda = h / p, where h is Planck's constant and p is the momentum."
+  },
+  {
+    "chunk_id": "phy12-p8-0",
+    "source_id": "src-phy12",
+    "file_name": "physics_class12.pdf",
+    "file_type": "pdf",
+    "page_number": 8,
+    "paragraph_index": 0,
+    "text": "In Bohr's model of the hydrogen atom, electrons move in fixed orbits whose angular momentum is an integer multiple of h / 2 pi, and light is emitted when an electron jumps to a lower orbit."
+  },
+  {
+    "chunk_id": "phy12-p9-0",
+    "source_id": "src-phy12",
+    "file_name": "physics_class12.pdf",
+    "file_type": "pdf",
+    "page_number": 9,
+    "paragraph_index": 0,
+    "text": "Radioactive decay follows N = N0 e^(-lambda t); the half-life, the time for half the nuclei to decay, is T = 0.693 / lambda."
+  },
+  {
+    "chunk_id": "phy12-p10-0",
+    "source_id": "src-phy12",
+    "file_name": "physics_class12.pdf",
+    "file_type": "pdf",
+    "page_number": 10,
+    "paragraph_index": 0,
+    "text": "A p-n junction diode conducts when forward biased and blocks current when reverse biased, so it can be used as a rectifier to change alternating current into direct current."
+  },
+  {
+    "chunk_id": "chem12-p1-0",
+    "source_id": "src-chem12",
+    "file_name": "chemistry_class12.pdf",
+    "file_type": "pdf",
+    "page_number": 1,
+    "paragraph_index": 0,
+    "text": "Raoult's law says that the partial vapour pressure of each volatile component in a solution equals its mole fraction times its vapour pressure when pure."
+  },
+  {
+    "chunk_id": "chem12-p2-0",
+    "source_id": "src-chem12",
+    "file_name": "chemistry_class12.pdf",
+    "file_type": "pdf",
+    "page_number": 2,
+    "paragraph_index": 0,
+    "text": "The Nernst equation, E = E zero - (0.0591 / n) log Q at 298 K, gives the electrode potential of a cell at non-standard concentrations."
+  },
+  {
+    "chunk_id": "chem12-p3-0",
+    "source_id": "src-chem12",
+    "file_name": "chemistry_class12.pdf",
+    "file_type": "pdf",
+    "page_number": 3,
+    "paragraph_index": 0,
+    "text": "For a first-order reaction, the rate constant k = (2.303 / t) log ([R]0 / [R]), and the half-life t1/2 = 0.693 / k does not depend on the starting concentration."
+  },
+  {
+    "chunk_id": "chem12-p4-0",
+    "source_id": "src-chem12",
+    "file_name": "chemistry_class12.pdf",
+    "file_type": "pdf",
+    "page_number": 4,
+    "paragraph_index": 0,
+    "text": "Werner's theory of coordination compounds says a metal has primary valency, which is ionisable, and secondary valency, which is its coordination number."
+  },
+  {
+    "chunk_id": "chem12-p5-0",
+    "source_id": "src-chem12",
+    "file_name": "chemistry_class12.pdf",
+    "file_type": "pdf",
+    "page_number": 5,
+    "paragraph_index": 0,
+    "text": "SN2 reactions happen in one step with inversion of configuration and suit primary alkyl halides, while SN1 reactions go through a carbocation and suit tertiary alkyl halides."
+  },
+  {
+    "chunk_id": "chem12-p6-0",
+    "source_id": "src-chem12",
+    "file_name": "chemistry_class12.pdf",
+    "file_type": "pdf",
+    "page_number": 6,
+    "paragraph_index": 0,
+    "text": "Tollens' reagent, ammoniacal silver nitrate, forms a silver mirror with aldehydes but not with ketones, so it is used to tell them apart."
+  },
+  {
+    "chunk_id": "chem12-p7-0",
+    "source_id": "src-chem12",
+    "file_name": "chemistry_class12.pdf",
+    "file_type": "pdf",
+    "page_number": 7,
+    "paragraph_index": 0,
+    "text": "Glucose is an aldohexose; it has an aldehyde group and five hydroxyl groups, and in solution it exists mainly as a ring-shaped pyranose structure."
+  },
+  {
+    "chunk_id": "bio12-p1-0",
+    "source_id": "src-bio12",
+    "file_name": "biology_class12.pdf",
+    "file_type": "pdf",
+    "page_number": 1,
+    "paragraph_index": 0,
+    "text": "DNA replication is semi-conservative: each new DNA double helix keeps one old strand and one newly made strand, as shown by the Meselson and Stahl experiment."
+  },
+  {
+    "chunk_id": "bio12-p2-0",
+    "source_id": "src-bio12",
+    "file_name": "biology_class12.pdf",
+    "file_type": "pdf",
+    "page_number": 2,
+    "paragraph_index": 0,
+    "text": "In the lac operon of E. coli, lactose acts as an inducer that binds the repressor, letting RNA polymerase transcribe the genes needed to digest lactose."
+  },
+  {
+    "chunk_id": "bio12-p3-0",
+    "source_id": "src-bio12",
+    "file_name": "biology_class12.pdf",
+    "file_type": "pdf",
+    "page_number": 3,
+    "paragraph_index": 0,
+    "text": "The Hardy-Weinberg principle says allele frequencies in a population stay constant from generation to generation when there is no mutation, migration, selection or genetic drift; p^2 + 2pq + q^2 = 1."
+  },
+  {
+    "chunk_id": "bio12-p4-0",
+    "source_id": "src-bio12",
+    "file_name": "biology_class12.pdf",
+    "file_type": "pdf",
+    "page_number": 4,
+    "paragraph_index": 0,
+    "text": "Polymerase chain reaction, PCR, copies a DNA segment in repeated cycles of denaturation, primer annealing and extension by a heat-stable Taq polymerase."
+  },
+  {
+    "chunk_id": "bio12-p5-0",
+    "source_id": "src-bio12",
+    "file_name": "biology_class12.pdf",
+    "file_type": "pdf",
+    "page_number": 5,
+    "paragraph_index": 0,
+    "text": "Restriction enzymes cut DNA at specific recognition sequences, often leaving sticky ends that DNA ligase can join to a vector to make recombinant DNA."
+  },
+  {
+    "chunk_id": "bio12-p6-0",
+    "source_id": "src-bio12",
+    "file_name": "biology_class12.pdf",
+    "file_type": "pdf",
+    "page_number": 6,
+    "paragraph_index": 0,
+    "text": "Antibodies are Y-shaped proteins made by B lymphocytes; each has two heavy and two light chains and binds a specific antigen."
   }
 ]
