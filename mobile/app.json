@@ -26,6 +26,14 @@
           "photosPermission": "StudAura reads photos of your notes so you can ask questions about them.",
           "cameraPermission": "StudAura uses the camera to scan textbook pages and handwritten notes."
         }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "kotlinVersion": "1.9.25"
+          }
+        }
       ]
     ],
     "ios": {
