@@ -1,6 +1,9 @@
 import { Stack } from "expo-router";
 import { useEffect } from "react";
 import { Platform } from "react-native";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+import { StatusBar } from "expo-status-bar";
+import { colors } from "@/ui/theme";
 
 function useRegisterServiceWorker() {
   useEffect(() => {
@@ -19,17 +22,14 @@ function useRegisterServiceWorker() {
 export default function RootLayout() {
   useRegisterServiceWorker();
   return (
-    <Stack
-      screenOptions={{
-        headerStyle: { backgroundColor: "#FAF8F5" },
-        headerTintColor: "#18181B",
-        headerTitleStyle: { fontWeight: "600" },
-        contentStyle: { backgroundColor: "#FAF8F5" },
-      }}
-    >
-      <Stack.Screen name="index" options={{ title: "StudAura", headerShown: false }} />
-      <Stack.Screen name="review" options={{ title: "Review" }} />
-      <Stack.Screen name="+not-found" options={{ title: "StudAura", headerShown: false }} />
-    </Stack>
+    <SafeAreaProvider>
+      <StatusBar style="light" />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="scan" options={{ presentation: "modal" }} />
+        <Stack.Screen name="note/[id]" />
+        <Stack.Screen name="+not-found" />
+      </Stack>
+    </SafeAreaProvider>
   );
 }

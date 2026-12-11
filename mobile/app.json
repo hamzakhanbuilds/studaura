@@ -2,28 +2,55 @@
   "expo": {
     "name": "StudAura",
     "slug": "studaura",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "scheme": "studaura",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
-    "platforms": ["ios", "android", "web"],
+    "platforms": [
+      "ios",
+      "android",
+      "web"
+    ],
     "web": {
       "bundler": "metro",
-      "output": "static"
+      "output": "static",
+      "favicon": "./assets/brand/icon.png"
     },
     "plugins": [
       "expo-router",
-      "expo-sqlite"
+      "expo-sqlite",
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "StudAura reads photos of your notes so you can ask questions about them.",
+          "cameraPermission": "StudAura uses the camera to scan textbook pages and handwritten notes."
+        }
+      ]
     ],
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.hamzakhanbuilds.studaura",
       "infoPlist": {
-        "NSCameraUsageDescription": "StudAura uses the camera to scan textbook pages and handwritten notes offline."
+        "NSCameraUsageDescription": "StudAura uses the camera to scan textbook pages and handwritten notes offline.",
+        "NSPhotoLibraryUsageDescription": "StudAura reads photos of your notes so you can ask questions about them."
       }
     },
     "android": {
-      "permissions": ["CAMERA"]
+      "permissions": [
+        "CAMERA"
+      ],
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/brand/mark.png",
+        "backgroundColor": "#0B1630"
+      },
+      "package": "com.hamzakhanbuilds.studaura"
+    },
+    "icon": "./assets/brand/icon.png",
+    "splash": {
+      "image": "./assets/brand/mark.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0B1630"
     }
   }
 }

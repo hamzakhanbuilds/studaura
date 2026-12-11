@@ -17,7 +17,8 @@ export interface DeviceProfile {
   reason: string;
 }
 
-export const TIER_3_MIN_RAM_BYTES = 6 * 1024 * 1024 * 1024; // 6 GB
+// "6 GB" phones report less than 6 GiB (an iPhone 15 shows about 5.6), so the line sits at 5.5.
+export const TIER_3_MIN_RAM_BYTES = 5.5 * 1024 * 1024 * 1024;
 
 /**
  * Determine the safe StudAura execution tier based on device RAM and network.

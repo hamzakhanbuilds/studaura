@@ -1,0 +1,67 @@
+name: Android APK
+
+# Builds an installable Android APK of the phone app. Download it from the
+# run's artifacts, copy it to an Android phone and open it to install.
+# The APK is signed with the standard debug key, which is fine for testing
+# but not for the Play Store.
+
+on:
+  workflow_dispatch:
+  # Manual runs only work once this file is on main, so also build on pushes to this branch.
+  push:
+    branches: [feat/mobile-pro]
+    paths:
+      - "mobile/**"
+      - ".github/workflows/android-apk.yml"
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    name: Build APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: mobile/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck and tests
+        run: |
+          npm run typecheck
+          npm test
+
+      - name: Generate the Android project
+        run: npx expo prebuild --platform android --clean --no-install
+
+      - name: Build release APK
+        working-directory: mobile/android
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+
+      - name: Collect APK
+        run: cp android/app/build/outputs/apk/release/app-release.apk StudAura.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StudAura-apk
+          path: mobile/StudAura.apk
+          if-no-files-found: error

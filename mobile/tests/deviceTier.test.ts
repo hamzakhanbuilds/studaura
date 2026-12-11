@@ -51,3 +51,14 @@ describe("selectDeviceTier", () => {
     expect(profile.recommendedTier).toBe(2);
   });
 });
+
+describe("a 6 GB phone that reports a little less memory", () => {
+  it("still gets on-phone AI (an iPhone 15 reports about 5.6 GiB)", () => {
+    const p = selectDeviceTier({ totalMemoryBytes: 5.6 * 1024 ** 3, hasLocalModel: true });
+    expect(p.maxAllowedTier).toBe(3);
+  });
+  it("a 4 GB phone does not", () => {
+    const p = selectDeviceTier({ totalMemoryBytes: 3.8 * 1024 ** 3, hasLocalModel: true });
+    expect(p.maxAllowedTier).toBeLessThan(3);
+  });
+});

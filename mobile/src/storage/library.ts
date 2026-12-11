@@ -6,6 +6,8 @@ export interface LibraryStore extends CardStore {
   init(): Promise<void>;
   indexSourceAndChunks: MobileSqliteStore["indexSourceAndChunks"];
   listSources: MobileSqliteStore["listSources"];
+  getSourceChunks: MobileSqliteStore["getSourceChunks"];
+  deleteSource: MobileSqliteStore["deleteSource"];
   searchBM25: MobileSqliteStore["searchBM25"];
 }
 
