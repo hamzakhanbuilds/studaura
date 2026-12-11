@@ -3,6 +3,7 @@ import type {
   RetrievedChunk,
   SourceRecord,
 } from "@/ingestion/models";
+import type { ReviewCard } from "@/review/deck";
 
 const TOKEN_RE = /[\p{L}\p{M}\p{N}_]+/gu;
 // Question words match almost every paragraph, so they never decide a ranking.
@@ -27,6 +28,15 @@ function terms(text: string): string[] {
 export class MemoryLibraryStore {
   private sources = new Map<string, SourceRecord>();
   private chunks = new Map<string, DocumentChunk[]>();
+  private cards = new Map<string, ReviewCard>();
+
+  async saveCard(card: ReviewCard): Promise<void> {
+    this.cards.set(card.id, { ...card });
+  }
+
+  async listCards(): Promise<ReviewCard[]> {
+    return [...this.cards.values()].map((c) => ({ ...c }));
+  }
 
   async init(): Promise<void> {
     // Nothing to open.
