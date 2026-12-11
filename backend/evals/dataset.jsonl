@@ -22,3 +22,209 @@
 {"id": "eval-22", "category": "unanswerable", "query": "What was the closing stock price of Apple yesterday?", "expected_sources": [], "should_refuse": true}
 {"id": "eval-23", "category": "unanswerable", "query": "Explain the plot of Shakespeare's Hamlet Act III.", "expected_sources": [], "should_refuse": true}
 {"id": "eval-24", "category": "unanswerable", "query": "What is the distance from Earth to Mars in kilometers?", "expected_sources": [], "should_refuse": true}
+{"id": "eval-025", "category": "exam_direct", "query": "What are the laws of reflection of light at a plane mirror?", "expected_sources": [{"file_name": "physics_class10.pdf", "page_number": 1}], "should_refuse": false}
+{"id": "eval-026", "category": "exam_paraphrase", "query": "How does the angle of incidence compare with the angle of reflection?", "expected_sources": [{"file_name": "physics_class10.pdf", "page_number": 1}], "should_refuse": false}
+{"id": "eval-027", "category": "exam_direct", "query": "State Snell's law of refraction.", "expected_sources": [{"file_name": "physics_class10.pdf", "page_number": 2}], "should_refuse": false}
+{"id": "eval-028", "category": "exam_paraphrase", "query": "What does the ratio sin i / sin r give for two media?", "expected_sources": [{"file_name": "physics_class10.pdf", "page_number": 2}], "should_refuse": false}
+{"id": "eval-029", "category": "exam_direct", "query": "What is the lens formula relating u, v and f?", "expected_sources": [{"file_name": "physics_class10.pdf", "page_number": 3}], "should_refuse": false}
+{"id": "eval-030", "category": "exam_paraphrase", "query": "Which sign convention does the lens formula use?", "expected_sources": [{"file_name": "physics_class10.pdf", "page_number": 3}], "should_refuse": false}
+{"id": "eval-031", "category": "exam_direct", "query": "What is the unit of power of a lens?", "expected_sources": [{"file_name": "physics_class10.pdf", "page_number": 4}], "should_refuse": false}
+{"id": "eval-032", "category": "exam_paraphrase", "query": "Does a diverging lens have positive or negative power?", "expected_sources": [{"file_name": "physics_class10.pdf", "page_number": 4}], "should_refuse": false}
+{"id": "eval-033", "category": "exam_direct", "query": "Which lens corrects myopia?", "expected_sources": [{"file_name": "physics_class10.pdf", "page_number": 5}], "should_refuse": false}
+{"id": "eval-034", "category": "exam_paraphrase", "query": "Why can a near-sighted person not see distant objects clearly?", "expected_sources": [{"file_name": "physics_class10.pdf", "page_number": 5}], "should_refuse": false}
+{"id": "eval-035", "category": "exam_direct", "query": "Why does a prism cause dispersion of white light?", "expected_sources": [{"file_name": "physics_class10.pdf", "page_number": 6}], "should_refuse": false}
+{"id": "eval-036", "category": "exam_paraphrase", "query": "Which colour of light deviates the most in a prism?", "expected_sources": [{"file_name": "physics_class10.pdf", "page_number": 6}], "should_refuse": false}
+{"id": "eval-037", "category": "exam_direct", "query": "State Ohm's law.", "expected_sources": [{"file_name": "physics_class10.pdf", "page_number": 7}], "should_refuse": false}
+{"id": "eval-038", "category": "exam_paraphrase", "query": "What does V = IR mean for current and potential difference?", "expected_sources": [{"file_name": "physics_class10.pdf", "page_number": 7}], "should_refuse": false}
+{"id": "eval-039", "category": "exam_direct", "query": "How do you find total resistance of resistors in parallel?", "expected_sources": [{"file_name": "physics_class10.pdf", "page_number": 8}], "should_refuse": false}
+{"id": "eval-040", "category": "exam_paraphrase", "query": "What is the equivalent resistance of resistors connected in series?", "expected_sources": [{"file_name": "physics_class10.pdf", "page_number": 8}], "should_refuse": false}
+{"id": "eval-041", "category": "exam_direct", "query": "How many joules are in one kilowatt hour?", "expected_sources": [{"file_name": "physics_class10.pdf", "page_number": 9}], "should_refuse": false}
+{"id": "eval-042", "category": "exam_paraphrase", "query": "What formula gives electric power in terms of current and resistance?", "expected_sources": [{"file_name": "physics_class10.pdf", "page_number": 9}], "should_refuse": false}
+{"id": "eval-043", "category": "exam_direct", "query": "What is Joule's law of heating?", "expected_sources": [{"file_name": "physics_class10.pdf", "page_number": 10}], "should_refuse": false}
+{"id": "eval-044", "category": "exam_paraphrase", "query": "Why does a fuse wire get hot when current flows?", "expected_sources": [{"file_name": "physics_class10.pdf", "page_number": 10}], "should_refuse": false}
+{"id": "eval-045", "category": "exam_direct", "query": "What does Fleming's left-hand rule tell us?", "expected_sources": [{"file_name": "physics_class10.pdf", "page_number": 11}], "should_refuse": false}
+{"id": "eval-046", "category": "exam_paraphrase", "query": "Which finger points along the current in Fleming's left-hand rule?", "expected_sources": [{"file_name": "physics_class10.pdf", "page_number": 11}], "should_refuse": false}
+{"id": "eval-047", "category": "exam_direct", "query": "What is electromagnetic induction?", "expected_sources": [{"file_name": "physics_class10.pdf", "page_number": 12}], "should_refuse": false}
+{"id": "eval-048", "category": "exam_paraphrase", "query": "How can a moving magnet produce current in a coil?", "expected_sources": [{"file_name": "physics_class10.pdf", "page_number": 12}], "should_refuse": false}
+{"id": "eval-049", "category": "exam_direct", "query": "What is a combination reaction?", "expected_sources": [{"file_name": "chemistry_class10.pdf", "page_number": 1}], "should_refuse": false}
+{"id": "eval-050", "category": "exam_paraphrase", "query": "What forms when calcium oxide reacts with water?", "expected_sources": [{"file_name": "chemistry_class10.pdf", "page_number": 1}], "should_refuse": false}
+{"id": "eval-051", "category": "exam_direct", "query": "What is a decomposition reaction?", "expected_sources": [{"file_name": "chemistry_class10.pdf", "page_number": 2}], "should_refuse": false}
+{"id": "eval-052", "category": "exam_paraphrase", "query": "What does calcium carbonate give when heated?", "expected_sources": [{"file_name": "chemistry_class10.pdf", "page_number": 2}], "should_refuse": false}
+{"id": "eval-053", "category": "exam_direct", "query": "What happens when iron is placed in copper sulphate solution?", "expected_sources": [{"file_name": "chemistry_class10.pdf", "page_number": 3}], "should_refuse": false}
+{"id": "eval-054", "category": "exam_paraphrase", "query": "Explain a displacement reaction with an example.", "expected_sources": [{"file_name": "chemistry_class10.pdf", "page_number": 3}], "should_refuse": false}
+{"id": "eval-055", "category": "exam_direct", "query": "Define oxidation and reduction.", "expected_sources": [{"file_name": "chemistry_class10.pdf", "page_number": 4}], "should_refuse": false}
+{"id": "eval-056", "category": "exam_paraphrase", "query": "What is a redox reaction?", "expected_sources": [{"file_name": "chemistry_class10.pdf", "page_number": 4}], "should_refuse": false}
+{"id": "eval-057", "category": "exam_direct", "query": "How can rusting of iron be prevented?", "expected_sources": [{"file_name": "chemistry_class10.pdf", "page_number": 5}], "should_refuse": false}
+{"id": "eval-058", "category": "exam_paraphrase", "query": "What is corrosion of metals?", "expected_sources": [{"file_name": "chemistry_class10.pdf", "page_number": 5}], "should_refuse": false}
+{"id": "eval-059", "category": "exam_direct", "query": "What pH value is neutral on the pH scale?", "expected_sources": [{"file_name": "chemistry_class10.pdf", "page_number": 6}], "should_refuse": false}
+{"id": "eval-060", "category": "exam_paraphrase", "query": "What does a pH below 7 indicate?", "expected_sources": [{"file_name": "chemistry_class10.pdf", "page_number": 6}], "should_refuse": false}
+{"id": "eval-061", "category": "exam_direct", "query": "What is a neutralisation reaction?", "expected_sources": [{"file_name": "chemistry_class10.pdf", "page_number": 7}], "should_refuse": false}
+{"id": "eval-062", "category": "exam_paraphrase", "query": "What salt forms from hydrochloric acid and sodium hydroxide?", "expected_sources": [{"file_name": "chemistry_class10.pdf", "page_number": 7}], "should_refuse": false}
+{"id": "eval-063", "category": "exam_direct", "query": "How is plaster of Paris made from gypsum?", "expected_sources": [{"file_name": "chemistry_class10.pdf", "page_number": 8}], "should_refuse": false}
+{"id": "eval-064", "category": "exam_paraphrase", "query": "What is the chemical name of plaster of Paris?", "expected_sources": [{"file_name": "chemistry_class10.pdf", "page_number": 8}], "should_refuse": false}
+{"id": "eval-065", "category": "exam_direct", "query": "Which metals are at the top of the reactivity series?", "expected_sources": [{"file_name": "chemistry_class10.pdf", "page_number": 9}], "should_refuse": false}
+{"id": "eval-066", "category": "exam_paraphrase", "query": "Is copper more or less reactive than hydrogen in the reactivity series?", "expected_sources": [{"file_name": "chemistry_class10.pdf", "page_number": 9}], "should_refuse": false}
+{"id": "eval-067", "category": "exam_direct", "query": "Why do ionic compounds conduct electricity in solution?", "expected_sources": [{"file_name": "chemistry_class10.pdf", "page_number": 10}], "should_refuse": false}
+{"id": "eval-068", "category": "exam_paraphrase", "query": "How are ionic compounds formed?", "expected_sources": [{"file_name": "chemistry_class10.pdf", "page_number": 10}], "should_refuse": false}
+{"id": "eval-069", "category": "exam_direct", "query": "What is catenation in carbon?", "expected_sources": [{"file_name": "chemistry_class10.pdf", "page_number": 11}], "should_refuse": false}
+{"id": "eval-070", "category": "exam_paraphrase", "query": "Why does carbon form covalent bonds?", "expected_sources": [{"file_name": "chemistry_class10.pdf", "page_number": 11}], "should_refuse": false}
+{"id": "eval-071", "category": "exam_direct", "query": "What is saponification?", "expected_sources": [{"file_name": "chemistry_class10.pdf", "page_number": 12}], "should_refuse": false}
+{"id": "eval-072", "category": "exam_paraphrase", "query": "Which products form when fat reacts with sodium hydroxide?", "expected_sources": [{"file_name": "chemistry_class10.pdf", "page_number": 12}], "should_refuse": false}
+{"id": "eval-073", "category": "exam_direct", "query": "On what basis is the modern periodic table arranged?", "expected_sources": [{"file_name": "chemistry_class10.pdf", "page_number": 13}], "should_refuse": false}
+{"id": "eval-074", "category": "exam_paraphrase", "query": "How does atomic size change across a period?", "expected_sources": [{"file_name": "chemistry_class10.pdf", "page_number": 13}], "should_refuse": false}
+{"id": "eval-075", "category": "exam_direct", "query": "What raw materials does photosynthesis need?", "expected_sources": [{"file_name": "biology_class10.pdf", "page_number": 1}], "should_refuse": false}
+{"id": "eval-076", "category": "exam_paraphrase", "query": "Which gas is released during photosynthesis?", "expected_sources": [{"file_name": "biology_class10.pdf", "page_number": 1}], "should_refuse": false}
+{"id": "eval-077", "category": "exam_direct", "query": "Which enzyme digests starch in the mouth?", "expected_sources": [{"file_name": "biology_class10.pdf", "page_number": 2}], "should_refuse": false}
+{"id": "eval-078", "category": "exam_paraphrase", "query": "Where does pepsin act in the digestive system?", "expected_sources": [{"file_name": "biology_class10.pdf", "page_number": 2}], "should_refuse": false}
+{"id": "eval-079", "category": "exam_direct", "query": "What are the products of anaerobic respiration in yeast?", "expected_sources": [{"file_name": "biology_class10.pdf", "page_number": 3}], "should_refuse": false}
+{"id": "eval-080", "category": "exam_paraphrase", "query": "How does aerobic respiration differ from anaerobic respiration?", "expected_sources": [{"file_name": "biology_class10.pdf", "page_number": 3}], "should_refuse": false}
+{"id": "eval-081", "category": "exam_direct", "query": "What does xylem transport in plants?", "expected_sources": [{"file_name": "biology_class10.pdf", "page_number": 4}], "should_refuse": false}
+{"id": "eval-082", "category": "exam_paraphrase", "query": "What is translocation in phloem?", "expected_sources": [{"file_name": "biology_class10.pdf", "page_number": 4}], "should_refuse": false}
+{"id": "eval-083", "category": "exam_direct", "query": "What is the functional unit of the kidney?", "expected_sources": [{"file_name": "biology_class10.pdf", "page_number": 5}], "should_refuse": false}
+{"id": "eval-084", "category": "exam_paraphrase", "query": "Where is blood filtered in the nephron?", "expected_sources": [{"file_name": "biology_class10.pdf", "page_number": 5}], "should_refuse": false}
+{"id": "eval-085", "category": "exam_direct", "query": "What is a reflex arc?", "expected_sources": [{"file_name": "biology_class10.pdf", "page_number": 6}], "should_refuse": false}
+{"id": "eval-086", "category": "exam_paraphrase", "query": "Which neuron carries the signal from the spinal cord to the muscle?", "expected_sources": [{"file_name": "biology_class10.pdf", "page_number": 6}], "should_refuse": false}
+{"id": "eval-087", "category": "exam_direct", "query": "Which plant hormone causes phototropism?", "expected_sources": [{"file_name": "biology_class10.pdf", "page_number": 7}], "should_refuse": false}
+{"id": "eval-088", "category": "exam_paraphrase", "query": "Why does a shoot bend towards light?", "expected_sources": [{"file_name": "biology_class10.pdf", "page_number": 7}], "should_refuse": false}
+{"id": "eval-089", "category": "exam_direct", "query": "Which hormone lowers blood sugar?", "expected_sources": [{"file_name": "biology_class10.pdf", "page_number": 8}], "should_refuse": false}
+{"id": "eval-090", "category": "exam_paraphrase", "query": "What causes diabetes?", "expected_sources": [{"file_name": "biology_class10.pdf", "page_number": 8}], "should_refuse": false}
+{"id": "eval-091", "category": "exam_direct", "query": "What is binary fission?", "expected_sources": [{"file_name": "biology_class10.pdf", "page_number": 9}], "should_refuse": false}
+{"id": "eval-092", "category": "exam_paraphrase", "query": "How does Amoeba reproduce asexually?", "expected_sources": [{"file_name": "biology_class10.pdf", "page_number": 9}], "should_refuse": false}
+{"id": "eval-093", "category": "exam_direct", "query": "What ratio did Mendel observe in the F2 generation of his monohybrid cross?", "expected_sources": [{"file_name": "biology_class10.pdf", "page_number": 10}], "should_refuse": false}
+{"id": "eval-094", "category": "exam_paraphrase", "query": "Which trait was dominant in Mendel's tall and dwarf pea plants?", "expected_sources": [{"file_name": "biology_class10.pdf", "page_number": 10}], "should_refuse": false}
+{"id": "eval-095", "category": "exam_direct", "query": "How is the sex of a human child determined?", "expected_sources": [{"file_name": "biology_class10.pdf", "page_number": 11}], "should_refuse": false}
+{"id": "eval-096", "category": "exam_paraphrase", "query": "Which chromosome from the father produces a boy?", "expected_sources": [{"file_name": "biology_class10.pdf", "page_number": 11}], "should_refuse": false}
+{"id": "eval-097", "category": "exam_direct", "query": "What is the 10 percent law of energy flow?", "expected_sources": [{"file_name": "biology_class10.pdf", "page_number": 12}], "should_refuse": false}
+{"id": "eval-098", "category": "exam_paraphrase", "query": "How much energy passes to the next trophic level in a food chain?", "expected_sources": [{"file_name": "biology_class10.pdf", "page_number": 12}], "should_refuse": false}
+{"id": "eval-099", "category": "exam_direct", "query": "What does the ozone layer protect us from?", "expected_sources": [{"file_name": "biology_class10.pdf", "page_number": 13}], "should_refuse": false}
+{"id": "eval-100", "category": "exam_paraphrase", "query": "Which chemicals damage the ozone layer?", "expected_sources": [{"file_name": "biology_class10.pdf", "page_number": 13}], "should_refuse": false}
+{"id": "eval-101", "category": "exam_direct", "query": "State Coulomb's law for two point charges.", "expected_sources": [{"file_name": "physics_class12.pdf", "page_number": 1}], "should_refuse": false}
+{"id": "eval-102", "category": "exam_paraphrase", "query": "How does electrostatic force depend on distance between charges?", "expected_sources": [{"file_name": "physics_class12.pdf", "page_number": 1}], "should_refuse": false}
+{"id": "eval-103", "category": "exam_direct", "query": "What does Gauss's law say about electric flux?", "expected_sources": [{"file_name": "physics_class12.pdf", "page_number": 2}], "should_refuse": false}
+{"id": "eval-104", "category": "exam_paraphrase", "query": "How is flux through a closed surface related to enclosed charge?", "expected_sources": [{"file_name": "physics_class12.pdf", "page_number": 2}], "should_refuse": false}
+{"id": "eval-105", "category": "exam_direct", "query": "What is the capacitance of a parallel plate capacitor?", "expected_sources": [{"file_name": "physics_class12.pdf", "page_number": 3}], "should_refuse": false}
+{"id": "eval-106", "category": "exam_paraphrase", "query": "How does a dielectric change capacitance?", "expected_sources": [{"file_name": "physics_class12.pdf", "page_number": 3}], "should_refuse": false}
+{"id": "eval-107", "category": "exam_direct", "query": "State Kirchhoff's junction rule and loop rule.", "expected_sources": [{"file_name": "physics_class12.pdf", "page_number": 4}], "should_refuse": false}
+{"id": "eval-108", "category": "exam_paraphrase", "query": "What is the sum of potential changes around a closed loop?", "expected_sources": [{"file_name": "physics_class12.pdf", "page_number": 4}], "should_refuse": false}
+{"id": "eval-109", "category": "exam_direct", "query": "What is Lenz's law?", "expected_sources": [{"file_name": "physics_class12.pdf", "page_number": 5}], "should_refuse": false}
+{"id": "eval-110", "category": "exam_paraphrase", "query": "Why does an induced current oppose the change in flux?", "expected_sources": [{"file_name": "physics_class12.pdf", "page_number": 5}], "should_refuse": false}
+{"id": "eval-111", "category": "exam_direct", "query": "What is the threshold frequency in the photoelectric effect?", "expected_sources": [{"file_name": "physics_class12.pdf", "page_number": 6}], "should_refuse": false}
+{"id": "eval-112", "category": "exam_paraphrase", "query": "Does the kinetic energy of photoelectrons depend on light intensity?", "expected_sources": [{"file_name": "physics_class12.pdf", "page_number": 6}], "should_refuse": false}
+{"id": "eval-113", "category": "exam_direct", "query": "What is the de Broglie wavelength formula?", "expected_sources": [{"file_name": "physics_class12.pdf", "page_number": 7}], "should_refuse": false}
+{"id": "eval-114", "category": "exam_paraphrase", "query": "How is a particle's wavelength related to its momentum?", "expected_sources": [{"file_name": "physics_class12.pdf", "page_number": 7}], "should_refuse": false}
+{"id": "eval-115", "category": "exam_direct", "query": "What are the postulates of Bohr's model of the hydrogen atom?", "expected_sources": [{"file_name": "physics_class12.pdf", "page_number": 8}], "should_refuse": false}
+{"id": "eval-116", "category": "exam_paraphrase", "query": "When does an electron emit light in Bohr's model?", "expected_sources": [{"file_name": "physics_class12.pdf", "page_number": 8}], "should_refuse": false}
+{"id": "eval-117", "category": "exam_direct", "query": "How is half-life related to the decay constant?", "expected_sources": [{"file_name": "physics_class12.pdf", "page_number": 9}], "should_refuse": false}
+{"id": "eval-118", "category": "exam_paraphrase", "query": "What is the radioactive decay law?", "expected_sources": [{"file_name": "physics_class12.pdf", "page_number": 9}], "should_refuse": false}
+{"id": "eval-119", "category": "exam_direct", "query": "How does a p-n junction diode act as a rectifier?", "expected_sources": [{"file_name": "physics_class12.pdf", "page_number": 10}], "should_refuse": false}
+{"id": "eval-120", "category": "exam_paraphrase", "query": "What happens to a diode in reverse bias?", "expected_sources": [{"file_name": "physics_class12.pdf", "page_number": 10}], "should_refuse": false}
+{"id": "eval-121", "category": "exam_direct", "query": "State Raoult's law.", "expected_sources": [{"file_name": "chemistry_class12.pdf", "page_number": 1}], "should_refuse": false}
+{"id": "eval-122", "category": "exam_paraphrase", "query": "How does mole fraction affect vapour pressure in a solution?", "expected_sources": [{"file_name": "chemistry_class12.pdf", "page_number": 1}], "should_refuse": false}
+{"id": "eval-123", "category": "exam_direct", "query": "What is the Nernst equation used for?", "expected_sources": [{"file_name": "chemistry_class12.pdf", "page_number": 2}], "should_refuse": false}
+{"id": "eval-124", "category": "exam_paraphrase", "query": "How does concentration affect electrode potential?", "expected_sources": [{"file_name": "chemistry_class12.pdf", "page_number": 2}], "should_refuse": false}
+{"id": "eval-125", "category": "exam_direct", "query": "Does the half-life of a first-order reaction depend on initial concentration?", "expected_sources": [{"file_name": "chemistry_class12.pdf", "page_number": 3}], "should_refuse": false}
+{"id": "eval-126", "category": "exam_paraphrase", "query": "What is the integrated rate equation for a first-order reaction?", "expected_sources": [{"file_name": "chemistry_class12.pdf", "page_number": 3}], "should_refuse": false}
+{"id": "eval-127", "category": "exam_direct", "query": "What is Werner's theory of coordination compounds?", "expected_sources": [{"file_name": "chemistry_class12.pdf", "page_number": 4}], "should_refuse": false}
+{"id": "eval-128", "category": "exam_paraphrase", "query": "What is secondary valency in coordination compounds?", "expected_sources": [{"file_name": "chemistry_class12.pdf", "page_number": 4}], "should_refuse": false}
+{"id": "eval-129", "category": "exam_direct", "query": "How does an SN1 reaction differ from an SN2 reaction?", "expected_sources": [{"file_name": "chemistry_class12.pdf", "page_number": 5}], "should_refuse": false}
+{"id": "eval-130", "category": "exam_paraphrase", "query": "Which alkyl halides prefer the SN2 mechanism?", "expected_sources": [{"file_name": "chemistry_class12.pdf", "page_number": 5}], "should_refuse": false}
+{"id": "eval-131", "category": "exam_direct", "query": "How can Tollens' reagent distinguish aldehydes from ketones?", "expected_sources": [{"file_name": "chemistry_class12.pdf", "page_number": 6}], "should_refuse": false}
+{"id": "eval-132", "category": "exam_paraphrase", "query": "What is the silver mirror test?", "expected_sources": [{"file_name": "chemistry_class12.pdf", "page_number": 6}], "should_refuse": false}
+{"id": "eval-133", "category": "exam_direct", "query": "Why is glucose called an aldohexose?", "expected_sources": [{"file_name": "chemistry_class12.pdf", "page_number": 7}], "should_refuse": false}
+{"id": "eval-134", "category": "exam_paraphrase", "query": "What ring structure does glucose form in solution?", "expected_sources": [{"file_name": "chemistry_class12.pdf", "page_number": 7}], "should_refuse": false}
+{"id": "eval-135", "category": "exam_direct", "query": "What does semi-conservative DNA replication mean?", "expected_sources": [{"file_name": "biology_class12.pdf", "page_number": 1}], "should_refuse": false}
+{"id": "eval-136", "category": "exam_paraphrase", "query": "Which experiment proved semi-conservative replication?", "expected_sources": [{"file_name": "biology_class12.pdf", "page_number": 1}], "should_refuse": false}
+{"id": "eval-137", "category": "exam_direct", "query": "How does lactose switch on the lac operon?", "expected_sources": [{"file_name": "biology_class12.pdf", "page_number": 2}], "should_refuse": false}
+{"id": "eval-138", "category": "exam_paraphrase", "query": "What is the role of the repressor in the lac operon?", "expected_sources": [{"file_name": "biology_class12.pdf", "page_number": 2}], "should_refuse": false}
+{"id": "eval-139", "category": "exam_direct", "query": "What does the Hardy-Weinberg principle state?", "expected_sources": [{"file_name": "biology_class12.pdf", "page_number": 3}], "should_refuse": false}
+{"id": "eval-140", "category": "exam_paraphrase", "query": "What is the Hardy-Weinberg equation?", "expected_sources": [{"file_name": "biology_class12.pdf", "page_number": 3}], "should_refuse": false}
+{"id": "eval-141", "category": "exam_direct", "query": "What are the steps of PCR?", "expected_sources": [{"file_name": "biology_class12.pdf", "page_number": 4}], "should_refuse": false}
+{"id": "eval-142", "category": "exam_paraphrase", "query": "Why is Taq polymerase used in PCR?", "expected_sources": [{"file_name": "biology_class12.pdf", "page_number": 4}], "should_refuse": false}
+{"id": "eval-143", "category": "exam_direct", "query": "What do restriction enzymes do?", "expected_sources": [{"file_name": "biology_class12.pdf", "page_number": 5}], "should_refuse": false}
+{"id": "eval-144", "category": "exam_paraphrase", "query": "How is recombinant DNA made using sticky ends?", "expected_sources": [{"file_name": "biology_class12.pdf", "page_number": 5}], "should_refuse": false}
+{"id": "eval-145", "category": "exam_direct", "query": "Which cells make antibodies?", "expected_sources": [{"file_name": "biology_class12.pdf", "page_number": 6}], "should_refuse": false}
+{"id": "eval-146", "category": "exam_paraphrase", "query": "What is the structure of an antibody?", "expected_sources": [{"file_name": "biology_class12.pdf", "page_number": 6}], "should_refuse": false}
+{"id": "eval-147", "category": "multi_chunk_synthesis", "query": "How do Ohm's law and Joule's law of heating together explain heat in a resistor?", "expected_sources": [{"file_name": "physics_class10.pdf", "page_number": 7}, {"file_name": "physics_class10.pdf", "page_number": 10}], "should_refuse": false}
+{"id": "eval-148", "category": "multi_chunk_synthesis", "query": "Compare the lens formula with the power of a lens in dioptres.", "expected_sources": [{"file_name": "physics_class10.pdf", "page_number": 3}, {"file_name": "physics_class10.pdf", "page_number": 4}], "should_refuse": false}
+{"id": "eval-149", "category": "multi_chunk_synthesis", "query": "How are electromagnetic induction and Lenz's law related?", "expected_sources": [{"file_name": "physics_class10.pdf", "page_number": 12}, {"file_name": "physics_class12.pdf", "page_number": 5}], "should_refuse": false}
+{"id": "eval-150", "category": "multi_chunk_synthesis", "query": "Compare radioactive half-life with the half-life of a first-order reaction.", "expected_sources": [{"file_name": "physics_class12.pdf", "page_number": 9}, {"file_name": "chemistry_class12.pdf", "page_number": 3}], "should_refuse": false}
+{"id": "eval-151", "category": "multi_chunk_synthesis", "query": "How do photosynthesis and aerobic respiration relate glucose, oxygen and carbon dioxide?", "expected_sources": [{"file_name": "biology_class10.pdf", "page_number": 1}, {"file_name": "biology_class10.pdf", "page_number": 3}], "should_refuse": false}
+{"id": "eval-152", "category": "multi_chunk_synthesis", "query": "How do Mendel's 3:1 ratio and the Hardy-Weinberg principle describe inheritance?", "expected_sources": [{"file_name": "biology_class10.pdf", "page_number": 10}, {"file_name": "biology_class12.pdf", "page_number": 3}], "should_refuse": false}
+{"id": "eval-153", "category": "multi_chunk_synthesis", "query": "How do restriction enzymes and PCR help in making recombinant DNA?", "expected_sources": [{"file_name": "biology_class12.pdf", "page_number": 4}, {"file_name": "biology_class12.pdf", "page_number": 5}], "should_refuse": false}
+{"id": "eval-154", "category": "multi_chunk_synthesis", "query": "Compare decomposition of calcium carbonate with the combination of calcium oxide and water.", "expected_sources": [{"file_name": "chemistry_class10.pdf", "page_number": 1}, {"file_name": "chemistry_class10.pdf", "page_number": 2}], "should_refuse": false}
+{"id": "eval-155", "category": "multi_chunk_synthesis", "query": "How do the reactivity series and displacement reactions explain iron and copper sulphate?", "expected_sources": [{"file_name": "chemistry_class10.pdf", "page_number": 3}, {"file_name": "chemistry_class10.pdf", "page_number": 9}], "should_refuse": false}
+{"id": "eval-156", "category": "multi_chunk_synthesis", "query": "How do the photoelectric effect and de Broglie wavelength show the dual nature of light and matter?", "expected_sources": [{"file_name": "physics_class12.pdf", "page_number": 6}, {"file_name": "physics_class12.pdf", "page_number": 7}], "should_refuse": false}
+{"id": "eval-157", "category": "regional_language", "query": "photosynthesis நடக்க என்ன raw materials தேவை?", "expected_sources": [{"file_name": "biology_class10.pdf", "page_number": 1}], "should_refuse": false}
+{"id": "eval-158", "category": "regional_language", "query": "Ohm's law என்றால் என்ன? V = IR விளக்கவும்.", "expected_sources": [{"file_name": "physics_class10.pdf", "page_number": 7}], "should_refuse": false}
+{"id": "eval-159", "category": "regional_language", "query": "pH scale இல் neutral மதிப்பு எது?", "expected_sources": [{"file_name": "chemistry_class10.pdf", "page_number": 6}], "should_refuse": false}
+{"id": "eval-160", "category": "regional_language", "query": "myopia வை எந்த lens சரி செய்யும்?", "expected_sources": [{"file_name": "physics_class10.pdf", "page_number": 5}], "should_refuse": false}
+{"id": "eval-161", "category": "regional_language", "query": "photoelectric effect এ threshold frequency কী?", "expected_sources": [{"file_name": "physics_class12.pdf", "page_number": 6}], "should_refuse": false}
+{"id": "eval-162", "category": "regional_language", "query": "saponification বিক্রিয়ায় soap কীভাবে তৈরি হয়?", "expected_sources": [{"file_name": "chemistry_class10.pdf", "page_number": 12}], "should_refuse": false}
+{"id": "eval-163", "category": "regional_language", "query": "nephron এ blood কোথায় filter হয়?", "expected_sources": [{"file_name": "biology_class10.pdf", "page_number": 5}], "should_refuse": false}
+{"id": "eval-164", "category": "regional_language", "query": "Mendel এর F2 generation এ ratio কত ছিল?", "expected_sources": [{"file_name": "biology_class10.pdf", "page_number": 10}], "should_refuse": false}
+{"id": "eval-165", "category": "regional_language", "query": "Lenz's law काय सांगतो? induced current कोणत्या दिशेने वाहतो?", "expected_sources": [{"file_name": "physics_class12.pdf", "page_number": 5}], "should_refuse": false}
+{"id": "eval-166", "category": "regional_language", "query": "PCR च्या steps कोणत्या आहेत?", "expected_sources": [{"file_name": "biology_class12.pdf", "page_number": 4}], "should_refuse": false}
+{"id": "eval-167", "category": "regional_language", "query": "auxin मुळे phototropism कसे होते?", "expected_sources": [{"file_name": "biology_class10.pdf", "page_number": 7}], "should_refuse": false}
+{"id": "eval-168", "category": "regional_language", "query": "Raoult's law काय आहे? vapour pressure आणि mole fraction", "expected_sources": [{"file_name": "chemistry_class12.pdf", "page_number": 1}], "should_refuse": false}
+{"id": "eval-169", "category": "in_domain_trap", "query": "What is the SI unit of magnetic flux?", "expected_sources": [], "should_refuse": true}
+{"id": "eval-170", "category": "in_domain_trap", "query": "State Newton's law of universal gravitation.", "expected_sources": [], "should_refuse": true}
+{"id": "eval-171", "category": "in_domain_trap", "query": "What is the speed of sound in air at room temperature?", "expected_sources": [], "should_refuse": true}
+{"id": "eval-172", "category": "in_domain_trap", "query": "Explain total internal reflection in optical fibres.", "expected_sources": [], "should_refuse": true}
+{"id": "eval-173", "category": "in_domain_trap", "query": "What is the escape velocity from the surface of the Earth?", "expected_sources": [], "should_refuse": true}
+{"id": "eval-174", "category": "in_domain_trap", "query": "Derive the formula for the time period of a simple pendulum.", "expected_sources": [], "should_refuse": true}
+{"id": "eval-175", "category": "in_domain_trap", "query": "What is Young's double slit experiment used to show?", "expected_sources": [], "should_refuse": true}
+{"id": "eval-176", "category": "in_domain_trap", "query": "What is Hooke's law for a spring?", "expected_sources": [], "should_refuse": true}
+{"id": "eval-177", "category": "in_domain_trap", "query": "What is the Doppler effect in sound?", "expected_sources": [], "should_refuse": true}
+{"id": "eval-178", "category": "in_domain_trap", "query": "How does a transformer step up voltage?", "expected_sources": [], "should_refuse": true}
+{"id": "eval-179", "category": "in_domain_trap", "query": "What is the atomic number of uranium?", "expected_sources": [], "should_refuse": true}
+{"id": "eval-180", "category": "in_domain_trap", "query": "Write the balanced equation for the Haber process for ammonia.", "expected_sources": [], "should_refuse": true}
+{"id": "eval-181", "category": "in_domain_trap", "query": "What is Le Chatelier's principle?", "expected_sources": [], "should_refuse": true}
+{"id": "eval-182", "category": "in_domain_trap", "query": "What are the four quantum numbers of an electron?", "expected_sources": [], "should_refuse": true}
+{"id": "eval-183", "category": "in_domain_trap", "query": "What is the IUPAC name of acetone?", "expected_sources": [], "should_refuse": true}
+{"id": "eval-184", "category": "in_domain_trap", "query": "What is Avogadro's number?", "expected_sources": [], "should_refuse": true}
+{"id": "eval-185", "category": "in_domain_trap", "query": "Explain hybridisation of carbon in methane.", "expected_sources": [], "should_refuse": true}
+{"id": "eval-186", "category": "in_domain_trap", "query": "What is the structure of benzene according to Kekule?", "expected_sources": [], "should_refuse": true}
+{"id": "eval-187", "category": "in_domain_trap", "query": "What are the stages of mitosis?", "expected_sources": [], "should_refuse": true}
+{"id": "eval-188", "category": "in_domain_trap", "query": "What is the function of mitochondria?", "expected_sources": [], "should_refuse": true}
+{"id": "eval-189", "category": "in_domain_trap", "query": "What are the parts of a flower?", "expected_sources": [], "should_refuse": true}
+{"id": "eval-190", "category": "in_domain_trap", "query": "How does the human heart pump blood through four chambers?", "expected_sources": [], "should_refuse": true}
+{"id": "eval-191", "category": "in_domain_trap", "query": "What causes malaria and which mosquito spreads it?", "expected_sources": [], "should_refuse": true}
+{"id": "eval-192", "category": "in_domain_trap", "query": "What is the role of nitrogen-fixing bacteria in root nodules?", "expected_sources": [], "should_refuse": true}
+{"id": "eval-193", "category": "in_domain_trap", "query": "Name the hormones of the thyroid gland.", "expected_sources": [], "should_refuse": true}
+{"id": "eval-194", "category": "in_domain_trap", "query": "What is the Calvin cycle?", "expected_sources": [], "should_refuse": true}
+{"id": "eval-195", "category": "in_domain_trap", "query": "What is the full form of ATP and how is it made in mitochondria?", "expected_sources": [], "should_refuse": true}
+{"id": "eval-196", "category": "in_domain_trap", "query": "Explain Darwin's theory of evolution by the voyage of the Beagle.", "expected_sources": [], "should_refuse": true}
+{"id": "eval-197", "category": "unanswerable", "query": "Who is the current Prime Minister of India?", "expected_sources": [], "should_refuse": true}
+{"id": "eval-198", "category": "unanswerable", "query": "When did India gain independence?", "expected_sources": [], "should_refuse": true}
+{"id": "eval-199", "category": "unanswerable", "query": "What is the capital of Tamil Nadu?", "expected_sources": [], "should_refuse": true}
+{"id": "eval-200", "category": "unanswerable", "query": "Who wrote the national anthem of India?", "expected_sources": [], "should_refuse": true}
+{"id": "eval-201", "category": "unanswerable", "query": "What is the NEET 2027 exam date?", "expected_sources": [], "should_refuse": true}
+{"id": "eval-202", "category": "unanswerable", "query": "How many marks do I need to get into AIIMS Delhi?", "expected_sources": [], "should_refuse": true}
+{"id": "eval-203", "category": "unanswerable", "query": "What is the cut-off for JEE Advanced this year?", "expected_sources": [], "should_refuse": true}
+{"id": "eval-204", "category": "unanswerable", "query": "Who won the IPL final in 2025?", "expected_sources": [], "should_refuse": true}
+{"id": "eval-205", "category": "unanswerable", "query": "What is the price of gold today?", "expected_sources": [], "should_refuse": true}
+{"id": "eval-206", "category": "unanswerable", "query": "Translate good morning into French.", "expected_sources": [], "should_refuse": true}
+{"id": "eval-207", "category": "unanswerable", "query": "Write a poem about the monsoon.", "expected_sources": [], "should_refuse": true}
+{"id": "eval-208", "category": "unanswerable", "query": "What is the plot of the movie RRR?", "expected_sources": [], "should_refuse": true}
+{"id": "eval-209", "category": "unanswerable", "query": "How do I make masala chai?", "expected_sources": [], "should_refuse": true}
+{"id": "eval-210", "category": "unanswerable", "query": "What is the weather in Chennai tomorrow?", "expected_sources": [], "should_refuse": true}
+{"id": "eval-211", "category": "unanswerable", "query": "Who painted the Mona Lisa?", "expected_sources": [], "should_refuse": true}
+{"id": "eval-212", "category": "unanswerable", "query": "What is the population of Kolkata?", "expected_sources": [], "should_refuse": true}
+{"id": "eval-213", "category": "unanswerable", "query": "How do I reset my Instagram password?", "expected_sources": [], "should_refuse": true}
+{"id": "eval-214", "category": "unanswerable", "query": "Which phone has the best camera under 20000 rupees?", "expected_sources": [], "should_refuse": true}
+{"id": "eval-215", "category": "unanswerable", "query": "What is the tallest mountain in the world?", "expected_sources": [], "should_refuse": true}
+{"id": "eval-216", "category": "unanswerable", "query": "Summarise the history of the Mughal empire.", "expected_sources": [], "should_refuse": true}
+{"id": "eval-217", "category": "unanswerable", "query": "What is the GDP of India?", "expected_sources": [], "should_refuse": true}
+{"id": "eval-218", "category": "unanswerable", "query": "Who discovered penicillin?", "expected_sources": [], "should_refuse": true}
+{"id": "eval-219", "category": "unanswerable", "query": "What are the rules of cricket?", "expected_sources": [], "should_refuse": true}
+{"id": "eval-220", "category": "unanswerable", "query": "How many states are there in India?", "expected_sources": [], "should_refuse": true}
+{"id": "eval-221", "category": "unanswerable", "query": "What is the longest river in Asia?", "expected_sources": [], "should_refuse": true}
+{"id": "eval-222", "category": "unanswerable", "query": "Recommend a good laptop for coding.", "expected_sources": [], "should_refuse": true}
+{"id": "eval-223", "category": "unanswerable", "query": "What is the meaning of the word serendipity?", "expected_sources": [], "should_refuse": true}
+{"id": "eval-224", "category": "unanswerable", "query": "Who is the author of the Harry Potter books?", "expected_sources": [], "should_refuse": true}
+{"id": "eval-225", "category": "unanswerable", "query": "How do I apply for a passport in India?", "expected_sources": [], "should_refuse": true}
+{"id": "eval-226", "category": "unanswerable", "query": "What is the exchange rate of the dollar to rupee?", "expected_sources": [], "should_refuse": true}
+{"id": "eval-227", "category": "unanswerable", "query": "Who was the first woman to go to space?", "expected_sources": [], "should_refuse": true}
+{"id": "eval-228", "category": "unanswerable", "query": "What time does the sun set in Mumbai today?", "expected_sources": [], "should_refuse": true}
+{"id": "eval-229", "category": "unanswerable", "query": "Solve this integral of x squared from 0 to 3.", "expected_sources": [], "should_refuse": true}
+{"id": "eval-230", "category": "unanswerable", "query": "What does the Constitution of India say about fundamental rights?", "expected_sources": [], "should_refuse": true}

@@ -111,9 +111,9 @@ def test_metrics_endpoint_records_queries(tmp_path: Path, monkeypatch) -> None:
 
 
 def test_golden_evaluation_suite_passes_thresholds() -> None:
-    """Golden 24-case evaluation suite should pass all CI quality thresholds."""
+    """Golden 200+ case evaluation suite should pass all CI quality thresholds."""
     metrics = run_evaluation(live_ollama=False)
-    assert metrics.total_cases == 24
+    assert metrics.total_cases >= 200
     assert metrics.citation_precision >= 0.90
     assert metrics.refusal_accuracy >= 0.90
     assert metrics.retrieval_recall_at_5 >= 0.85
