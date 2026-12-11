@@ -7,6 +7,12 @@ name: Android APK
 
 on:
   workflow_dispatch:
+  # Manual runs only work once this file is on main, so also build on pushes to this branch.
+  push:
+    branches: [feat/mobile-pro]
+    paths:
+      - "mobile/**"
+      - ".github/workflows/android-apk.yml"
 
 concurrency:
   group: android-apk-${{ github.ref }}
