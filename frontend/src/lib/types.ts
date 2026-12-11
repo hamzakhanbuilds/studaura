@@ -63,3 +63,19 @@ export interface MetricsSummary {
   generation_latency: LatencyStats;
   verification_latency: LatencyStats;
 }
+
+export interface SetupStep {
+  id: string;
+  title: string;
+  state: "done" | "todo";
+  help: string;
+  command: string | null;
+}
+
+export interface SetupStatus {
+  ready: boolean;
+  can_answer: boolean;
+  headline: string;
+  detail: string;
+  steps: SetupStep[];
+}

@@ -12,6 +12,7 @@ from app.api.export import router as export_router
 from app.api.ingest import router as ingest_router
 from app.api.metrics import router as metrics_router
 from app.api.query import router as query_router
+from app.api.setup import router as setup_router
 from app.api.sources import router as sources_router
 from app.core.config import Settings, get_settings
 from app.core.logging import configure_logging
@@ -69,6 +70,7 @@ def create_app() -> FastAPI:
     app.include_router(metrics_router)
     app.include_router(sources_router)
     app.include_router(export_router)
+    app.include_router(setup_router)
 
     @app.get("/health")
     def health() -> dict[str, Any]:

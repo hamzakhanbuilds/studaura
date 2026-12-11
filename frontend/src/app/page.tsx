@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { SetupGuide } from "@/components/SetupGuide";
+import { useSetupStatus } from "@/lib/useSetupStatus";
 
 interface ComponentStatus {
   status: string;
@@ -40,9 +42,25 @@ function RuntimeDot({
   );
 }
 
+const STEPS = [
+  {
+    title: "Add your notes",
+    body: "Textbook PDFs, lecture slides, a phone photo of handwritten pages, or lecture subtitles. Drag them in.",
+  },
+  {
+    title: "Ask in your own words",
+    body: "“What is osmosis?” or “Explain chapter 3 simply.” You can also get explanations in Hindi, Spanish or French.",
+  },
+  {
+    title: "See exactly where it came from",
+    body: "Every sentence has a number you can click to jump to the page. Turn good answers into flashcards in one click.",
+  },
+];
+
 export default function HomePage() {
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [loading, setLoading] = useState(true);
+  const setup = useSetupStatus();
 
   useEffect(() => {
     let active = true;
@@ -66,114 +84,85 @@ export default function HomePage() {
   return (
     <div className="min-h-screen bg-[#FAF8F5] text-[#18181B]">
       <header className="mx-auto flex max-w-5xl items-center justify-between border-b border-[#E5E0D5] px-6 py-4">
-        <div className="flex items-baseline gap-3">
-          <span className="font-editorial text-xl font-semibold tracking-tight">
-            StudAura
-          </span>
-          <span className="font-mono-code text-[11px] uppercase tracking-widest text-[#78716C]">
-            Local-First
-          </span>
-        </div>
+        <span className="font-editorial text-xl font-semibold tracking-tight">StudAura</span>
         <Link
           href="/workspace"
-          className="rounded-md bg-[#14532D] px-3.5 py-1.5 text-xs font-medium text-white transition hover:bg-[#166534]"
+          className="rounded-md bg-[#14532D] px-3.5 py-1.5 text-sm font-medium text-white transition hover:bg-[#166534]"
         >
-          Open Workspace
+          Open my study space
         </Link>
       </header>
 
-      <main className="mx-auto max-w-5xl px-6 py-20">
-        <div className="max-w-2xl">
-          <p className="font-mono-code text-xs uppercase tracking-widest text-[#78716C]">
-            Citation-Verified Research Copilot
-          </p>
-          <h1 className="font-editorial mt-4 text-5xl font-medium leading-[1.08] tracking-tight text-[#18181B] sm:text-6xl">
-            Read deeply.
-            <br />
-            Cite every claim.
-          </h1>
-          <p className="mt-6 text-base leading-relaxed text-[#57534E]">
-            Drop textbooks, lecture slides, or scanned notes. Every sentence is
-            deterministically verified against retrieved page and paragraph
-            spans—or refused cleanly when evidence is missing.
-          </p>
+      <main className="mx-auto max-w-5xl px-6 py-14 sm:py-20">
+        <div className="grid gap-12 lg:grid-cols-[1.15fr_1fr] lg:items-start">
+          <div>
+            <h1 className="font-editorial text-4xl font-medium leading-[1.1] tracking-tight sm:text-6xl">
+              Study from your own notes.
+              <br />
+              <span className="text-[#14532D]">No made-up answers.</span>
+            </h1>
+            <p className="mt-6 text-base leading-relaxed text-[#57534E] sm:text-lg">
+              Add your textbook, slides or a photo of your notes and ask anything. StudAura
+              answers only from what you gave it and shows the exact page for every
+              sentence. If your notes don&apos;t say it, StudAura tells you instead of
+              guessing.
+            </p>
 
-          <div className="mt-8 flex flex-wrap items-center gap-4">
-            <Link
-              href="/workspace"
-              className="inline-flex items-center gap-2 rounded-md bg-[#18181B] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-zinc-800"
-            >
-              Open Study Workspace
-              <span aria-hidden="true">→</span>
-            </Link>
-            <span className="font-mono-code text-xs text-[#78716C]">
-              100% offline · Zero cloud APIs
-            </span>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Link
+                href="/workspace"
+                className="inline-flex items-center gap-2 rounded-lg bg-[#18181B] px-5 py-3 text-sm font-medium text-white transition hover:bg-zinc-800"
+              >
+                Start studying <span aria-hidden="true">→</span>
+              </Link>
+              <Link
+                href="/workspace?sample=photosynthesis"
+                className="inline-flex items-center gap-2 rounded-lg border border-[#D6D0C4] bg-white px-5 py-3 text-sm font-medium text-[#18181B] transition hover:border-[#14532D] hover:text-[#14532D]"
+              >
+                Try it with sample notes
+              </Link>
+            </div>
+            <p className="mt-4 text-sm text-[#6E685F]">
+              Free and open source · Works without internet · Your notes never leave your
+              computer
+            </p>
           </div>
+
+          <SetupGuide
+            status={setup.status}
+            checking={setup.checking}
+            onRefresh={() => void setup.refresh()}
+          />
         </div>
 
-        <section className="mt-20 grid grid-cols-1 gap-8 border-t border-[#E5E0D5] pt-10 md:grid-cols-3">
-          <div>
-            <span className="font-mono-code text-xs text-[#78716C]">01</span>
-            <h2 className="mt-2 text-sm font-semibold text-[#18181B]">
-              Messy Input Ingestion
-            </h2>
-            <p className="mt-1.5 text-sm leading-relaxed text-[#57534E]">
-              Parses PDFs, PowerPoint decks, and scanned pages with automatic
-              offline OCR fallback and exact bounding-box provenance.
-            </p>
-          </div>
-          <div>
-            <span className="font-mono-code text-xs text-[#78716C]">02</span>
-            <h2 className="mt-2 text-sm font-semibold text-[#18181B]">
-              Hybrid RRF + Citation Gate
-            </h2>
-            <p className="mt-1.5 text-sm leading-relaxed text-[#57534E]">
-              Fuses SQLite FTS5 BM25 and local Qdrant vectors, then validates
-              every <code className="font-mono-code text-xs">[cN]</code> marker
-              before display.
-            </p>
-          </div>
-          <div>
-            <span className="font-mono-code text-xs text-[#78716C]">03</span>
-            <h2 className="mt-2 text-sm font-semibold text-[#18181B]">
-              Bilingual Bridge &amp; Anki
-            </h2>
-            <p className="mt-1.5 text-sm leading-relaxed text-[#57534E]">
-              Preserves English technical terms while explaining intuition in
-              Hindi, Spanish, or French, and exports verified cards to{" "}
-              <code className="font-mono-code text-xs">.apkg</code>.
-            </p>
-          </div>
+        <section aria-labelledby="how-heading" className="mt-20 border-t border-[#E5E0D5] pt-10">
+          <h2 id="how-heading" className="text-sm font-semibold uppercase tracking-wider text-[#57534E]">
+            How it works
+          </h2>
+          <ol className="mt-5 grid grid-cols-1 gap-6 md:grid-cols-3">
+            {STEPS.map((step, idx) => (
+              <li key={step.title} className="rounded-xl border border-[#E5E0D5] bg-white p-5">
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#14532D]/10 text-sm font-semibold text-[#14532D]">
+                  {idx + 1}
+                </span>
+                <h3 className="mt-3 text-base font-semibold">{step.title}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-[#57534E]">{step.body}</p>
+              </li>
+            ))}
+          </ol>
         </section>
 
-        <section className="mt-14 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-[#E5E0D5] bg-white px-5 py-3.5">
-          <span className="font-mono-code text-xs uppercase tracking-wider text-[#78716C]">
-            Local Runtime
-          </span>
-          <div className="flex flex-wrap items-center gap-6">
-            <RuntimeDot
-              label="Backend"
-              status={health?.status}
-              loading={loading}
-            />
-            <RuntimeDot
-              label="SQLite FTS5"
-              status={health?.sqlite?.status}
-              loading={loading}
-            />
-            <RuntimeDot
-              label="Qdrant"
-              status={health?.qdrant?.status}
-              loading={loading}
-            />
-            <RuntimeDot
-              label="Ollama"
-              status={health?.ollama?.status}
-              loading={loading}
-            />
+        <details className="mt-14 rounded-lg border border-[#E5E0D5] bg-white px-5 py-3.5">
+          <summary className="cursor-pointer text-xs font-medium text-[#6E685F]">
+            Technical status (for developers)
+          </summary>
+          <div className="mt-3 flex flex-wrap items-center gap-6">
+            <RuntimeDot label="Backend" status={health?.status} loading={loading} />
+            <RuntimeDot label="SQLite FTS5" status={health?.sqlite?.status} loading={loading} />
+            <RuntimeDot label="Qdrant" status={health?.qdrant?.status} loading={loading} />
+            <RuntimeDot label="Ollama" status={health?.ollama?.status} loading={loading} />
           </div>
-        </section>
+        </details>
       </main>
     </div>
   );

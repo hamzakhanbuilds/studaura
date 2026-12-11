@@ -47,6 +47,8 @@ jobs:
         run: npm run typecheck
       - name: ESLint
         run: npm run lint
+      - name: Unit tests
+        run: npm test
       - name: Production build
         run: npm run build
 
