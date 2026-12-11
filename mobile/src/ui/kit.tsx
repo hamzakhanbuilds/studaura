@@ -14,6 +14,7 @@ import {
   type ViewStyle,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { RollingNumber, Starfield, Tilt } from "./motion";
 import { colors, radius, shadow, type } from "./theme";
 
 export type IconName = ComponentProps<typeof Ionicons>["name"];
@@ -68,6 +69,7 @@ export function Hero({
       style={[styles.hero, { paddingTop: insets.top + 18 }]}
     >
       <View style={styles.heroGlow} />
+      <Starfield />
       <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
         <View style={{ flex: 1 }}>
           <Text style={styles.heroTitle}>{title}</Text>
@@ -175,21 +177,22 @@ export function ActionTile({
   onPress: () => void;
 }) {
   return (
-    <Pressable
-      accessibilityRole="button"
+    <Tilt
       accessibilityLabel={`${label}. ${hint}`}
       onPress={() => {
         tap();
         onPress();
       }}
-      style={({ pressed }) => [styles.tile, pressed && { transform: [{ scale: 0.97 }] }]}
+      style={styles.tileWrap}
     >
-      <View style={[styles.tileIcon, { backgroundColor: tint.bg }]}>
-        <Ionicons name={icon} size={22} color={tint.fg} />
+      <View style={styles.tile}>
+        <View style={[styles.tileIcon, { backgroundColor: tint.bg }]}>
+          <Ionicons name={icon} size={22} color={tint.fg} />
+        </View>
+        <Text style={styles.tileLabel}>{label}</Text>
+        <Text style={styles.tileHint}>{hint}</Text>
       </View>
-      <Text style={styles.tileLabel}>{label}</Text>
-      <Text style={styles.tileHint}>{hint}</Text>
-    </Pressable>
+    </Tilt>
   );
 }
 
@@ -197,7 +200,13 @@ export function Stat({ value, label, icon }: { value: string | number; label: st
   return (
     <View style={styles.stat}>
       <Ionicons name={icon} size={16} color={colors.amber} />
-      <Text style={styles.statValue}>{value}</Text>
+      {typeof value === "number" ? (
+        <View style={{ marginTop: 4 }}>
+          <RollingNumber value={value} style={styles.statDigit} height={28} />
+        </View>
+      ) : (
+        <Text style={styles.statValue}>{value}</Text>
+      )}
       <Text style={styles.statLabel}>{label}</Text>
     </View>
   );
@@ -317,8 +326,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
   },
   btnText: { fontSize: 16, fontWeight: "700" },
+  tileWrap: { flexBasis: "47%", flexGrow: 1 },
   tile: {
-    flexBasis: "47%",
     flexGrow: 1,
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
@@ -339,6 +348,7 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   statValue: { fontSize: 22, fontWeight: "800", color: "#fff", marginTop: 4 },
+  statDigit: { fontSize: 22, fontWeight: "800", color: "#fff" },
   statLabel: { fontSize: 12, color: "#B8C4DC", fontWeight: "600" },
   chip: {
     flexDirection: "row",

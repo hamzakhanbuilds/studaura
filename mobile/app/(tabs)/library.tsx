@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { Button, Card, EmptyState, Hero, Screen } from "@/ui/kit";
 import { colors, radius } from "@/ui/theme";
+import { Reveal } from "@/ui/motion";
 import { useStudy } from "@/ui/useStudy";
 
 const ICONS = { ocr: "camera", txt: "document-text", md: "flask" } as const;
@@ -11,7 +12,9 @@ const ICONS = { ocr: "camera", txt: "document-text", md: "flask" } as const;
 export default function LibraryScreen() {
   const { sources, loaded } = useStudy();
   const [filter, setFilter] = useState("");
-  const shown = sources.filter((s) => s.file_name.toLowerCase().includes(filter.trim().toLowerCase()));
+  const shown = sources.filter((s) =>
+    s.file_name.toLowerCase().includes(filter.trim().toLowerCase()),
+  );
 
   return (
     <Screen
@@ -52,52 +55,101 @@ export default function LibraryScreen() {
           title="No notes yet"
           text="Scan pages with your camera, pick photos, or import a text file. Everything stays on your phone."
         >
-          <View style={{ flexDirection: "row", gap: 10, alignSelf: "stretch", marginTop: 6 }}>
-            <Button label="Scan" icon="camera" onPress={() => router.push("/scan")} style={{ flex: 1 }} />
+          <View
+            style={{
+              flexDirection: "row",
+              gap: 10,
+              alignSelf: "stretch",
+              marginTop: 6,
+            }}
+          >
+            <Button
+              label="Scan"
+              icon="camera"
+              onPress={() => router.push("/scan")}
+              style={{ flex: 1 }}
+            />
             <Button
               label="Import"
               icon="cloud-upload"
               tone="ghost"
-              onPress={() => router.push({ pathname: "/scan", params: { mode: "file" } })}
+              onPress={() =>
+                router.push({ pathname: "/scan", params: { mode: "file" } })
+              }
               style={{ flex: 1 }}
             />
           </View>
         </EmptyState>
       )}
 
-      {shown.map((s) => (
-        <Pressable
-          key={s.source_id}
-          accessibilityRole="button"
-          onPress={() => router.push({ pathname: "/note/[id]", params: { id: s.source_id } })}
-          style={({ pressed }) => [pressed && { transform: [{ scale: 0.985 }] }]}
-        >
-          <Card style={styles.item}>
-            <View style={[styles.icon, s.file_type === "ocr" ? styles.iconScan : s.file_type === "md" ? styles.iconSample : null]}>
-              <Ionicons
-                name={ICONS[s.file_type as keyof typeof ICONS] ?? "document"}
-                size={22}
-                color={s.file_type === "ocr" ? colors.blue : s.file_type === "md" ? colors.green : colors.violet}
-              />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.name} numberOfLines={2}>
-                {s.file_name}
-              </Text>
-              <Text style={styles.meta}>
-                {s.chunk_count} passages · {new Date(s.created_at).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}
-              </Text>
-            </View>
-            <Ionicons name="chevron-forward" size={20} color={colors.faint} />
-          </Card>
-        </Pressable>
+      {shown.map((s, si) => (
+        <Reveal key={s.source_id} index={si}>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() =>
+              router.push({
+                pathname: "/note/[id]",
+                params: { id: s.source_id },
+              })
+            }
+            style={({ pressed }) => [
+              pressed && { transform: [{ scale: 0.985 }] },
+            ]}
+          >
+            <Card style={styles.item}>
+              <View
+                style={[
+                  styles.icon,
+                  s.file_type === "ocr"
+                    ? styles.iconScan
+                    : s.file_type === "md"
+                      ? styles.iconSample
+                      : null,
+                ]}
+              >
+                <Ionicons
+                  name={ICONS[s.file_type as keyof typeof ICONS] ?? "document"}
+                  size={22}
+                  color={
+                    s.file_type === "ocr"
+                      ? colors.blue
+                      : s.file_type === "md"
+                        ? colors.green
+                        : colors.violet
+                  }
+                />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.name} numberOfLines={2}>
+                  {s.file_name}
+                </Text>
+                <Text style={styles.meta}>
+                  {s.chunk_count} passages ·{" "}
+                  {new Date(s.created_at).toLocaleDateString(undefined, {
+                    day: "numeric",
+                    month: "short",
+                    year: "numeric",
+                  })}
+                </Text>
+              </View>
+              <Ionicons name="chevron-forward" size={20} color={colors.faint} />
+            </Card>
+          </Pressable>
+        </Reveal>
       ))}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  add: { width: 48, height: 48, borderRadius: 16, backgroundColor: colors.amber, alignItems: "center", justifyContent: "center" },
+  add: {
+    width: 48,
+    height: 48,
+    borderRadius: 16,
+    backgroundColor: colors.amber,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   search: {
     flexDirection: "row",
     alignItems: "center",
@@ -108,9 +160,21 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.line,
   },
-  searchInput: { flex: 1, paddingVertical: 13, fontSize: 16, color: colors.ink },
+  searchInput: {
+    flex: 1,
+    paddingVertical: 13,
+    fontSize: 16,
+    color: colors.ink,
+  },
   item: { flexDirection: "row", alignItems: "center", gap: 14, padding: 16 },
-  icon: { width: 48, height: 48, borderRadius: 15, backgroundColor: colors.violetSoft, alignItems: "center", justifyContent: "center" },
+  icon: {
+    width: 48,
+    height: 48,
+    borderRadius: 15,
+    backgroundColor: colors.violetSoft,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   iconScan: { backgroundColor: colors.blueSoft },
   iconSample: { backgroundColor: colors.greenSoft },
   name: { fontSize: 16, fontWeight: "700", color: colors.ink },
