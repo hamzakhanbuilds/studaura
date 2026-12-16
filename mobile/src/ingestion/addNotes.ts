@@ -1,5 +1,5 @@
 import type { SourceRecord } from "./models";
-import { chunksFromPages, chunksFromText, kindOfFile } from "./importFiles";
+import { chunksFromPages, chunksFromText, kindOfFile, tooBigMessage } from "./importFiles";
 import { DeviceOcrAdapter } from "./ocr";
 import { openLibrary } from "@/storage/library";
 
@@ -51,7 +51,14 @@ export async function addScannedPages(imageUris: string[], title: string): Promi
 }
 
 /** Import a file picked from Files, iCloud Drive or another app. */
-export async function addFile(file: { uri: string; name: string; mimeType?: string | null }): Promise<AddResult> {
+export async function addFile(file: {
+  uri: string;
+  name: string;
+  mimeType?: string | null;
+  size?: number | null;
+}): Promise<AddResult> {
+  const tooBig = tooBigMessage(file.name, file.size);
+  if (tooBig) return { source: null, passages: 0, message: tooBig };
   const kind = kindOfFile(file.name, file.mimeType);
   const title = file.name.replace(/\.[a-z0-9]+$/i, "");
   if (kind === "image") return addScannedPages([file.uri], title);

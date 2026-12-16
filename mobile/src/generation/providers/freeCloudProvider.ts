@@ -115,8 +115,10 @@ export class FreeCloudProvider implements SynthesisProvider {
     let ids: string[] = [];
     try {
       if (this.backend === "gemini") {
+        // The key goes in a header: web addresses end up in logs, proxies and crash reports.
         const res = await this.fetchFn(
-          `https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key=${encodeURIComponent(this.apiKey)}`,
+          "https://generativelanguage.googleapis.com/v1beta/models?pageSize=200",
+          { headers: { "x-goog-api-key": this.apiKey } },
         );
         if (res.ok) {
           const body = (await res.json()) as {
@@ -161,10 +163,10 @@ export class FreeCloudProvider implements SynthesisProvider {
 
     let text: string;
     if (this.backend === "gemini") {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(this.apiKey)}`;
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
       const res = await this.fetchFn(url, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "x-goog-api-key": this.apiKey },
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: systemPrompt }] },
           contents: [{ role: "user", parts: [{ text: userPrompt }] }],

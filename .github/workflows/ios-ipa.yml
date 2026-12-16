@@ -16,6 +16,10 @@ concurrency:
   group: ios-ipa-${{ github.ref }}
   cancel-in-progress: true
 
+# Builds only read the code; a leaked token can't push or change the repo.
+permissions:
+  contents: read
+
 jobs:
   ipa:
     name: Build unsigned IPA

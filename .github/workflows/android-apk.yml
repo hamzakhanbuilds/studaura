@@ -18,6 +18,10 @@ concurrency:
   group: android-apk-${{ github.ref }}
   cancel-in-progress: true
 
+# Builds only read the code; a leaked token can't push or change the repo.
+permissions:
+  contents: read
+
 jobs:
   apk:
     name: Build APK
