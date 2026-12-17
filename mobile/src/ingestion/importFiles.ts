@@ -12,6 +12,16 @@ export function kindOfFile(name: string, mimeType: string | null | undefined): F
   return "unsupported";
 }
 
+/** Big enough for a whole textbook as text or a sharp phone photo; small enough not to freeze the phone. */
+export const MAX_IMPORT_BYTES = 20 * 1024 * 1024;
+
+/** A plain message when a picked file is too big to read, or null when it's fine. */
+export function tooBigMessage(name: string, sizeBytes: number | null | undefined): string | null {
+  if (!sizeBytes || sizeBytes <= MAX_IMPORT_BYTES) return null;
+  const mb = Math.round(sizeBytes / (1024 * 1024));
+  return `"${name}" is too big (${mb} MB). Files up to 20 MB can be imported; split it into smaller parts.`;
+}
+
 interface SourceInfo {
   sourceId: string;
   fileName: string;

@@ -2,7 +2,6 @@
 
 import json
 import logging
-import mimetypes
 import sqlite3
 from pathlib import Path
 
@@ -18,6 +17,24 @@ from app.retrieval.vector_store import VectorStore
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/sources", tags=["sources"])
+
+# Only these types are ever sent back as something a browser may display. Anything else
+# (including a file someone named ".html" or ".svg") is sent as a plain download, so an
+# uploaded file can never run as a web page on StudAura's own address.
+_SAFE_INLINE_TYPES = {
+    ".pdf": "application/pdf",
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".webp": "image/webp",
+    ".bmp": "image/bmp",
+    ".tif": "image/tiff",
+    ".tiff": "image/tiff",
+}
+_SAFE_FILE_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "Content-Security-Policy": "default-src 'none'; sandbox",
+}
 
 
 class SourceSummary(BaseModel):
@@ -175,12 +192,13 @@ def get_source_file(request: Request, source_id: str) -> FileResponse:
             detail="Original uploaded file not found on disk.",
         )
 
-    media_type = mimetypes.guess_type(file_name)[0] or "application/octet-stream"
+    inline_type = _SAFE_INLINE_TYPES.get(ext)
     return FileResponse(
         path=upload_path,
-        media_type=media_type,
+        media_type=inline_type or "application/octet-stream",
         filename=file_name,
-        content_disposition_type="inline",
+        content_disposition_type="inline" if inline_type else "attachment",
+        headers=_SAFE_FILE_HEADERS,
     )
 
 

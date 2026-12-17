@@ -8,6 +8,18 @@ export interface MobileAnkiCard {
   paragraphIndex?: number | null;
 }
 
+/** Anki shows cards as HTML, so text from notes must be escaped to stay text. */
+export function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+const oneLine = (text: string) => text.replace(/[\t\r\n]+/g, " ").trim();
+
 /**
  * Format verified study cards as an Anki-importable TSV deck with provenance on every back.
  */
@@ -18,17 +30,17 @@ export function buildAnkiDeckTsv(
   const header = [
     "#separator:tab",
     "#html:true",
-    `#deck:${deckName}`,
+    `#deck:${oneLine(deckName)}`,
     "#columns:Front\tBack\tTags",
   ];
   const rows = cards.map((c) => {
-    const cleanQ = c.question.replace(/\t|\n/g, " ").trim();
-    const cleanA = c.answer.replace(/\t|\n/g, " ").trim();
+    const cleanQ = escapeHtml(oneLine(c.question));
+    const cleanA = escapeHtml(oneLine(c.answer));
     const para =
       c.paragraphIndex !== undefined && c.paragraphIndex !== null
         ? `, Para ${c.paragraphIndex}`
         : "";
-    const back = `${cleanA}<br><small>Source: ${c.fileName} — Page ${c.pageNumber}${para}</small>`;
+    const back = `${cleanA}<br><small>Source: ${escapeHtml(oneLine(c.fileName))} — Page ${c.pageNumber}${para}</small>`;
     return `${cleanQ}\t${back}\tstudaura`;
   });
   return [...header, ...rows].join("\n");

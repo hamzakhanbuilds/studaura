@@ -77,7 +77,7 @@ export default function ScanScreen() {
       let ok = 0;
       for (const f of res.assets) {
         try {
-          const r = await addFile({ uri: f.uri, name: f.name, mimeType: f.mimeType });
+          const r = await addFile({ uri: f.uri, name: f.name, mimeType: f.mimeType, size: f.size });
           if (r.source) ok += 1;
           notes.push(r.message);
         } catch {

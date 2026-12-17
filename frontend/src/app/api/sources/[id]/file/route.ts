@@ -16,11 +16,14 @@ export async function GET(
     return backendUnavailable(error);
   }
 
-  return new Response(response.body, {
-    status: response.status,
-    headers: {
-      "Content-Type":
-        response.headers.get("Content-Type") ?? "application/octet-stream",
-    },
+  const headers = new Headers({
+    "Content-Type":
+      response.headers.get("Content-Type") ?? "application/octet-stream",
+    // Uploaded files are untrusted: never let the browser guess a type or run scripts.
+    "X-Content-Type-Options": "nosniff",
+    "Content-Security-Policy": "default-src 'none'; sandbox",
   });
+  const disposition = response.headers.get("Content-Disposition");
+  if (disposition) headers.set("Content-Disposition", disposition);
+  return new Response(response.body, { status: response.status, headers });
 }
